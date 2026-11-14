@@ -1,0 +1,27 @@
+{
+  "format": "rtl-canvas-view-proposal",
+  "version": 0,
+  "design": "stream_pipeline",
+  "id": "overview",
+  "nodes": [
+    {
+      "instance": "source",
+      "x": 80,
+      "y": 160
+    },
+    {
+      "instance": "fifo",
+      "x": 360,
+      "y": 160
+    },
+    {
+      "instance": "sink",
+      "x": 640,
+      "y": 160
+    }
+  ],
+  "visible_boundaries": [
+    "fifo_unit",
+    "pipeline_formal"
+  ]
+}

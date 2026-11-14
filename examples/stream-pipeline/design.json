@@ -1,0 +1,197 @@
+{
+  "format": "rtl-canvas-proposal",
+  "version": 0,
+  "id": "stream_pipeline",
+  "protocols": [
+    {
+      "id": "ready_valid_v0",
+      "parameters": {
+        "DATA_WIDTH": {
+          "type": "positive_integer"
+        }
+      },
+      "signals": [
+        {
+          "id": "data",
+          "width": "DATA_WIDTH",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "valid",
+          "width": 1,
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "ready",
+          "width": 1,
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        }
+      ],
+      "behavior": "Transfer on rising edge when valid and ready are high. Hold data and valid until accepted.",
+      "behavioral_checks": []
+    }
+  ],
+  "clock_domains": [
+    {
+      "id": "main",
+      "clock": "clk",
+      "edge": "rising",
+      "reset": {
+        "signal": "rst_n",
+        "polarity": "active_low",
+        "assertion": "synchronous",
+        "deassertion": "synchronous"
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "source_def",
+      "label": "Source",
+      "implementation": {
+        "status": "unimplemented"
+      },
+      "interfaces": [
+        {
+          "id": "out",
+          "protocol": "ready_valid_v0",
+          "role": "producer"
+        }
+      ]
+    },
+    {
+      "id": "fifo_def",
+      "label": "FIFO",
+      "implementation": {
+        "status": "unimplemented"
+      },
+      "interfaces": [
+        {
+          "id": "in",
+          "protocol": "ready_valid_v0",
+          "role": "consumer"
+        },
+        {
+          "id": "out",
+          "protocol": "ready_valid_v0",
+          "role": "producer"
+        }
+      ]
+    },
+    {
+      "id": "sink_def",
+      "label": "Sink",
+      "implementation": {
+        "status": "unimplemented"
+      },
+      "interfaces": [
+        {
+          "id": "in",
+          "protocol": "ready_valid_v0",
+          "role": "consumer"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "source",
+      "component": "source_def",
+      "clock_domain": "main",
+      "interface_parameters": {
+        "out": {
+          "DATA_WIDTH": 32
+        }
+      }
+    },
+    {
+      "id": "fifo",
+      "component": "fifo_def",
+      "clock_domain": "main",
+      "interface_parameters": {
+        "in": {
+          "DATA_WIDTH": 32
+        },
+        "out": {
+          "DATA_WIDTH": 32
+        }
+      }
+    },
+    {
+      "id": "sink",
+      "component": "sink_def",
+      "clock_domain": "main",
+      "interface_parameters": {
+        "in": {
+          "DATA_WIDTH": 32
+        }
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "source_to_fifo",
+      "from": {
+        "instance": "source",
+        "interface": "out"
+      },
+      "to": {
+        "instance": "fifo",
+        "interface": "in"
+      }
+    },
+    {
+      "id": "fifo_to_sink",
+      "from": {
+        "instance": "fifo",
+        "interface": "out"
+      },
+      "to": {
+        "instance": "sink",
+        "interface": "in"
+      }
+    }
+  ],
+  "verification_boundaries": [
+    {
+      "id": "fifo_unit",
+      "label": "FIFO unit test",
+      "members": [
+        "fifo"
+      ],
+      "include_descendants": true
+    },
+    {
+      "id": "pipeline_formal",
+      "label": "Pipeline formal scope",
+      "members": [
+        "source",
+        "fifo",
+        "sink"
+      ],
+      "include_descendants": true
+    }
+  ],
+  "verification_specs": [
+    {
+      "id": "fifo_backpressure",
+      "boundary": "fifo_unit",
+      "kind": "simulation",
+      "status": "planned",
+      "harness": null,
+      "intent": "Exercise backpressure, reset, and ordered transfer through FIFO."
+    },
+    {
+      "id": "pipeline_ordering",
+      "boundary": "pipeline_formal",
+      "kind": "formal",
+      "status": "planned",
+      "harness": null,
+      "assumptions": [],
+      "intent": "Specify and prove an ordering property; choose environment assumptions and cover goals before execution."
+    }
+  ]
+}

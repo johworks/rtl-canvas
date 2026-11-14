@@ -1,0 +1,8 @@
+.rtlcanvas/runs/
+.rtlcanvas/cache/
+node_modules/
+dist/
+__pycache__/
+.venv/
+.env
+.DS_Store

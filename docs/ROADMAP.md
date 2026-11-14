@@ -1,0 +1,61 @@
+# Roadmap and backlog
+
+Each milestone should leave a usable increment. Issue-sized tasks below can be copied into GitHub after the repository is available. No dates or completion estimates are implied.
+
+## M0 — Project foundation (this session)
+
+- [x] Capture user workflows, architecture, constraints, and unresolved choices.
+- [x] Include a small illustrative design, layout, and verification scope.
+- [x] Document milestone acceptance criteria and next-session entry point.
+- [ ] Create private GitHub repository and push the initial commit.
+
+## M1 — Shared graph and editable canvas
+
+1. **Choose implementation stack through a narrow spike.** Compare Python-core/local-API and TypeScript-core options on packaging, headless use, validation reuse, and EDA integration. Record a decision. Avoid a large UI framework evaluation.
+2. **Define v0 schema and semantic validation.** Components/instances, protocol definitions/interface instances, connections, clock/reset domains, verification boundaries, and separate views. Reject duplicate IDs, broken references, incompatible interface parameters, and invalid boundary membership. Mark unresolved intent explicitly.
+3. **Implement headless inspect, validate, diff, and apply.** Proposed command shape: `rtlcanvas validate <project> --json`, `inspect`, `diff`, `apply`. Document diagnostics and exit codes. Include base-revision checking, atomic writes, deterministic output, and preservation of stable IDs.
+4. **Implement local GUI using the same core.** Load/save, pan/zoom, add/connect/rename blocks, manually arrange them, inspect interfaces, select overlapping verification boundaries, and display missing evidence as not run. Save layout separately.
+5. **Render proposals.** Show graph changes and a proposed layout with author/task metadata. Apply through the shared operation layer. Manual layout remains available after automatic layout.
+
+Acceptance: create the example through CLI, open it in GUI, edit one connection and move one block, save/reload, and inspect the change through CLI. A layout-only change produces no semantic diff. Invalid edits are reported consistently in both clients. A stale proposal is rejected. All verification badges still say not run. No EDA tools are required.
+
+## M2 — Bind RTL and run simulation
+
+1. Bind one real stream pipeline and harness to the graph. Record module/instance/source/port mappings and elaboration parameters.
+2. Define capability discovery, immutable run manifests, cancellation/timeouts, artifact retention, and typed result envelopes.
+3. Implement one simulator adapter and a real test for transfer and backpressure. Candidate tools already appear in the sibling sv-tooling-lab workspace; reuse no files or dependencies implicitly.
+4. Implement a second simulator adapter for the same supported test contract. Explain differences in supported constructs and metrics.
+5. Overlay real results and artifacts; invalidate them when RTL, parameters, harness, or assumptions change.
+
+Acceptance: the same design and verification boundary run against two simulator backends. Include a deliberate RTL failure, unavailable tool, timeout, and stale-result scenario. Both real passing and failing runs map back to stable boundary IDs. Layout edits preserve evidence freshness.
+
+## M3 — Formal evidence
+
+1. Add a real formal harness for the small example and a first adapter (SBY is a candidate).
+2. Display individual assertions, assumptions, cover goals, depth, engine settings, and traces.
+3. Preserve distinctions among bounded pass, proof, counterexample, unknown, cover reached, and not reached within bound.
+4. Add adapter conformance fixtures and a backend-neutral capability contract. Evaluate a second actual formal tool separately.
+
+Acceptance: demonstrate a proven property, a failing property with counterexample, and a reached cover goal. An inconclusive bounded result must not appear as a proof or an unreachable cover goal. Changing an assumption makes previous evidence stale.
+
+## M4 — Interface library and IP-XACT exchange
+
+1. Implement a documented import/export subset with selected schema versions.
+2. Add a custom interface, an AXI4-Stream profile, then AXI4-Lite/AXI4 as justified by real projects.
+3. Validate roles, widths, optional signals, clock/reset associations, and port maps.
+4. Retain original metadata and report unsupported extensions or lossy export.
+
+Acceptance: import a supported component/interface fixture, connect compatible instances, reject a known mismatch, export/reimport the supported subset, and report unsupported constructs explicitly. Protocol behavioral checks remain separate from metadata validation.
+
+## M5 — Agent implementation loop and existing RTL
+
+1. Associate tasks and requirements with selected subgraphs and verification specifications.
+2. Accept a proposal containing graph operations, source patches, rationale, and verification requests.
+3. Review/apply that proposal, run checks, and render changed objects and evidence.
+4. Add one elaboration frontend adapter and reconciliation against an existing RTL hierarchy.
+
+Acceptance: a user sketch leads to an agent implementation with reviewable source and graph changes, real verification evidence, and visible remaining gaps. Imported hierarchy drift is reported without overwriting user sources.
+
+## Later
+
+Hierarchical automatic layout, scoped result invalidation, additional formal tools, waveform integration, richer protocol contracts, CDC/RDC tooling, editor integration, packaging, and optional collaboration. Promote features only when a concrete workflow needs them.
