@@ -10,13 +10,12 @@ Humans draw and edit blocks, interfaces, and verification boundaries. Agents ins
 
 ```sh
 nix develop
-npm ci
-npm run build
-node dist/cli.js init .local/my-project
-node dist/cli.js serve .local/my-project
+make run
 ```
 
 Open the exact local URL printed by the server. Node 24+ also works without Nix. See [usage and agent operations](docs/USAGE.md).
+
+`make run` installs locked dependencies when needed, builds, and creates the default project only if it does not exist. Use `make run PROJECT=.local/other PORT=4318` to choose a project and port, `make check` for type checking and tests, or `make help` for all targets. You can also launch directly with `nix develop --command make run`.
 
 ## Start here
 

@@ -6,13 +6,14 @@ From the repository root:
 
 ```sh
 nix develop
-npm ci
-npm run build
-node dist/cli.js init .local/my-project
-node dist/cli.js serve .local/my-project
+make run
 ```
 
 Node 24+ can also be used without Nix. The flake pins nixpkgs, and package-lock.json pins JavaScript dependencies. All examples below assume the repository root. `npm run cli -- ...` runs TypeScript sources directly; `node dist/cli.js ...` runs the built CLI.
+
+`make run` installs dependencies when package files change, builds the application, and initializes `.local/my-project` only if its manifest is missing. Subsequent runs keep the existing project. Use `make run PROJECT=.local/custom PORT=4318` to override these defaults, `make build` to build without launching, and `make check` for type checking and tests. `make help` lists all targets. Outside a shell, `nix develop --command make run` performs the same workflow.
+
+The equivalent individual steps remain available: `npm ci`, `npm run build`, `node dist/cli.js init .local/my-project` (first use only), and `node dist/cli.js serve .local/my-project`.
 
 Open the exact URL printed by `serve`. It includes a temporary authorization token in the fragment; the editor retains it in tab session storage so page reload works. The server listens only on `127.0.0.1`. A server restart generates a new token, so reopen the new printed URL. Stop it with Ctrl+C. There is no cloud account or EDA dependency for editing.
 

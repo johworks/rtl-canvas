@@ -14,13 +14,10 @@ There is no RTL implementation, simulator/formal adapter, measured evidence, IP-
 
 ```sh
 nix develop
-npm ci
-npm run build
-node dist/cli.js init .local/my-project
-node dist/cli.js serve .local/my-project
+make run
 ```
 
-Open the exact URL printed by the server. For an existing project, omit init. Development and QA projects under `.local/` are ignored; they are not fixtures or repository state.
+Open the exact URL printed by the server. `make run` installs dependencies when needed, builds, and initializes only if the project has no manifest. Override `PROJECT` and `PORT` as needed; `make check` runs type checking and tests. The Nix shell includes GNU Make. Development and QA projects under `.local/` are ignored; they are not fixtures or repository state.
 
 ## GitHub repository
 

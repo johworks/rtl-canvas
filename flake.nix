@@ -7,6 +7,6 @@
     in {
       devShells = nixpkgs.lib.genAttrs systems (system:
         let pkgs = import nixpkgs { inherit system; };
-        in { default = pkgs.mkShell { packages = [ pkgs.nodejs_24 pkgs.git ]; }; });
+        in { default = pkgs.mkShell { packages = [ pkgs.nodejs_24 pkgs.git pkgs.gnumake ]; }; });
     };
 }
