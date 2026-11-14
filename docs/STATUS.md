@@ -8,11 +8,11 @@ Project inception only. Product brief, proposed architecture, foundation ADR, mi
 
 Working name approved: RTL Canvas (`rtl-canvas`). Intended owner: `johworks`. The user explicitly requested a private GitHub repository.
 
-## Remote blocker
+## GitHub repository
 
-GitHub connector identifies `johworks` but offers no repository-creation operation. Local desktop `gh api user` returns HTTP 401. The NUC is reachable over SSH but its `gh api user` reports missing authentication. Browser fallback is signed out. No credentials were copied or changed.
+Private repository: https://github.com/johworks/rtl-canvas. The desktop GitHub CLI is authenticated as `johworks`; Git transport uses the existing SSH key. Repository creation completed after the user authorized the CLI.
 
-Authenticate `gh` on the desktop or NUC, or create an empty private repository through GitHub. Then create/push with the available authorized route and verify repository visibility is PRIVATE. Do not publish publicly. Do not assume a remote exists merely because the local Git repository exists.
+The GitHub connector currently returns 404 for this new repository. Use the authenticated local CLI for repository operations until connector access is available. Keep repository visibility private.
 
 ## Validation
 

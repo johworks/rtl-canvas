@@ -7,7 +7,7 @@ Each milestone should leave a usable increment. Issue-sized tasks below can be c
 - [x] Capture user workflows, architecture, constraints, and unresolved choices.
 - [x] Include a small illustrative design, layout, and verification scope.
 - [x] Document milestone acceptance criteria and next-session entry point.
-- [ ] Create private GitHub repository and push the initial commit.
+- [x] Create private GitHub repository and push the initial commit.
 
 ## M1 — Shared graph and editable canvas
 
