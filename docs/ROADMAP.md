@@ -9,7 +9,9 @@ Each milestone should leave a usable increment. Issue-sized tasks below can be c
 - [x] Document milestone acceptance criteria and next-session entry point.
 - [x] Create private GitHub repository and push the initial commit.
 
-## M1 — Shared graph and editable canvas
+## M1 — Shared graph and editable canvas (initial slice completed)
+
+Implemented and locally verified on 2026-11-14. See [usage](USAGE.md) for commands and explicit v0 limits, and [ADR 0002](decisions/0002-shared-core-and-storage.md) for stack/storage decisions. Hierarchy is validated but rendered flat; Arrange is a simple grid. All evidence remains not run.
 
 1. **Choose implementation stack through a narrow spike.** Compare Python-core/local-API and TypeScript-core options on packaging, headless use, validation reuse, and EDA integration. Record a decision. Avoid a large UI framework evaluation.
 2. **Define v0 schema and semantic validation.** Components/instances, protocol definitions/interface instances, connections, clock/reset domains, verification boundaries, and separate views. Reject duplicate IDs, broken references, incompatible interface parameters, and invalid boundary membership. Mark unresolved intent explicitly.

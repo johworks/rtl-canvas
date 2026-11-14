@@ -4,22 +4,43 @@ Updated: 2026-11-14
 
 ## Current state
 
-Project inception only. Product brief, proposed architecture, foundation ADR, milestone backlog, and illustrative JSON design/view files exist. No GUI, CLI, schema validator, RTL implementation, simulator adapter, or formal adapter exists yet.
+M1 has a working local prototype: TypeScript shared core, version 0 JSON schemas, structural/semantic validation, CLI init/inspect/validate/diff/propose/preview/apply/export/serve, immutable design/view storage with atomic manifest updates, and a local SVG editor.
 
-Working name approved: RTL Canvas (`rtl-canvas`). Intended owner: `johworks`. The user explicitly requested a private GitHub repository.
+GUI supports adding library instances, renaming and moving blocks, adding/editing/removing connections, inspecting/editing/creating overlapping verification boundaries, pan/zoom/fit/grid arrangement, proposal import/export and visual preview, and save/reload. Browser and CLI share validators and edit logic. State-changing stale proposals fail visibly.
+
+There is no RTL implementation, simulator/formal adapter, measured evidence, IP-XACT exchange, or full hierarchy editor. The example is a custom ready/valid stream pipeline. Protocol/component creation and parameter/hierarchy authoring currently use JSON proposals. The canvas renders a flat view of all instances. Review docs/USAGE.md for supported v0 semantics and limitations.
+
+## Run
+
+```sh
+nix develop
+npm ci
+npm run build
+node dist/cli.js init .local/my-project
+node dist/cli.js serve .local/my-project
+```
+
+Open the exact URL printed by the server. For an existing project, omit init. Development and QA projects under `.local/` are ignored; they are not fixtures or repository state.
 
 ## GitHub repository
 
-Private repository: https://github.com/johworks/rtl-canvas. The desktop GitHub CLI is authenticated as `johworks`; Git transport uses the existing SSH key. Repository creation completed after the user authorized the CLI.
-
-The GitHub connector currently returns 404 for this new repository. Use the authenticated local CLI for repository operations until connector access is available. Keep repository visibility private.
+Private repository: https://github.com/johworks/rtl-canvas. The desktop GitHub CLI is authenticated as `johworks`; Git transport uses the existing SSH key. The connector initially returned 404 for this repository, so local Git/gh is the working route. Keep visibility private.
 
 ## Validation
 
-The example receives JSON parsing and explicit cross-reference checks for components, interfaces, instance membership, domains, boundary references, and view references. This is a fixture sanity check, not a schema/semantic validator or HDL verification. Documentation receives `git diff --cached --check` before the initial commit.
+- `nix develop --command node --version`: pinned nixpkgs shell provides Node v24.22.2.
+- `nix develop --command bash -c 'npm run check && npm test'`: typecheck and 14 tests passed; npm test first builds both CLI and browser bundle.
+- Tests cover malformed data, references, widths, direction roles, domains, hierarchy, boundary membership, layout-only hashes, stale/repeated proposals, transaction rejection, concurrent writers, integrity, CLI round trips using the built CLI, and local API authentication/conflicts.
+- Browser smoke passed: boundary crossings, block addition, invalid connection rejection, connection editing, rename, drag, save/reload, agent proposal preview/provenance, layout-only changes, stale replay rejection, and narrow layout. No browser console errors on the passing run.
+- Built CLI inspection independently confirmed saved GUI changes, including the edited endpoint and proposed layout coordinates.
+- No HDL or EDA tools were executed. CI covers schema generation drift, typecheck, build, and Node tests; browser smoke is a separate Playwright function.
 
-## Next implementation session
+A packaging issue with external CommonJS validator helpers was found by testing the built CLI, fixed by bundling those helpers, and covered by the built-CLI round-trip test. The browser smoke also caught overlapping initial placement of new blocks; new blocks now appear below the current graph.
 
-Start M1 in docs/ROADMAP.md: choose a stack through a narrow spike, define the v0 schema and semantics, and implement headless inspect/validate/diff/apply. Then build the smallest GUI that exercises those same operations. Do not begin with simulator-specific UI or a full IP-XACT parser.
+## Next session
 
-Read the sibling `/home/john/proj/sv-tooling-lab/README.md` for existing local EDA experiments. It is separate prior work and has not been modified or incorporated.
+Try the prototype on a small real subsystem before expanding the UI. M2 is next: bind real RTL and a harness, define backend capabilities/run manifests, integrate one simulator, then run the same test contract with a second simulator. Keep tool-specific code out of the shared graph core. Preserve distinct evidence types when formal support follows.
+
+Potential usability follow-ups: richer component/interface authoring, hierarchical presentation, layout-aware routing, keyboard editing beyond selection, proposal rebasing/undo, and snapshot garbage collection. Current immutable snapshots accumulate intentionally; never edit their contents directly.
+
+The sibling `/home/john/proj/sv-tooling-lab` remains untouched prior work and can inform the first real RTL integration.

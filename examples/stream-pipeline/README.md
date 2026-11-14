@@ -1,6 +1,6 @@
-# Illustrative stream pipeline
+# Stream pipeline example
 
-These files illustrate the proposed data model; they are not a stable schema, runnable RTL, or evidence of verification. All blocks are unimplemented. The protocol is custom ready/valid, not a claim of AXI4-Stream compliance.
+A valid v0 design/view fixture for the first editor milestone. All RTL is unimplemented and all verification is planned. The custom ready/valid interface is not a claim of AXI4-Stream compliance.
 
 ```mermaid
 flowchart LR
@@ -8,8 +8,8 @@ flowchart LR
   fifo -->|ready_valid: 32 bits| sink[Sink]
 ```
 
-`design.json` declares reusable definitions, instances, interfaces, connections, and two overlapping verification boundaries. The FIFO unit-test scope and the pipeline formal scope deliberately differ. Harnesses and behavior are still unspecified: their status is planned, with no results.
+`design.json` declares reusable definitions, instances, interfaces, connections, and overlapping verification boundaries. The FIFO unit-test scope covers only the FIFO, while the pipeline formal scope covers all three instances. Select a scope in the editor to see its crossing connections and planned verification intent.
 
-`view.json` holds positions and boundary display choices. Moving these nodes must not alter the design or invalidate future verification evidence. Boundary membership comes from `design.json`; a future renderer computes its outline.
+`view.json` stores positions and visible boundary IDs. Moving nodes changes only the view revision. Outlines are computed from semantic boundary membership, not the position of a hand-drawn rectangle.
 
-The first implementation milestone must turn this example into a validated project and support equivalent GUI and CLI edits. The current files only receive JSON syntax/reference sanity checks during inception.
+From the repository root, `node src/cli.ts init .local/example` creates an editable project from this fixture. See [usage](../../docs/USAGE.md) for build, GUI, and CLI instructions.

@@ -4,7 +4,19 @@ A lightweight workspace for designing, understanding, and verifying RTL through 
 
 Humans draw and edit blocks, interfaces, and verification boundaries. Agents inspect the same model, propose changes, implement RTL, and attach evidence. A GUI and CLI operate on the same versioned project files. Simulation and formal engines sit behind adapters.
 
-**Status:** project inception. This repository contains the initial design proposal, an illustrative project, and an implementation backlog. There is no working editor, RTL generator, tool runner, or stable file format yet. RTL Canvas is a working name.
+**Status:** first working local prototype. A shared TypeScript core supports structural and semantic validation, CLI edits, an SVG canvas, verification boundaries, and proposal preview/apply. RTL implementation, simulation/formal execution, and IP-XACT exchange remain future milestones.
+
+## Run it
+
+```sh
+nix develop
+npm ci
+npm run build
+node dist/cli.js init .local/my-project
+node dist/cli.js serve .local/my-project
+```
+
+Open the exact local URL printed by the server. Node 24+ also works without Nix. See [usage and agent operations](docs/USAGE.md).
 
 ## Start here
 
@@ -15,9 +27,9 @@ Humans draw and edit blocks, interfaces, and verification boundaries. Agents ins
 - [Example stream pipeline](examples/stream-pipeline/README.md)
 - [Session handoff](docs/STATUS.md)
 
-## First useful slice
+## Current slice
 
-Load a small stream pipeline, inspect and edit its blocks and connections through CLI and GUI, show a unit-test boundary and a formal boundary, and save/reload without losing semantics or layout. Agent proposals use that same representation. Until real tools are integrated, evidence is explicitly **not run**.
+Create a stream pipeline with the CLI, edit blocks and connections in the GUI, inspect overlapping unit-test and formal boundaries, and save/reload through an atomic local project store. Agent proposals use the same revision-checked operations. Layout changes leave the design hash unchanged. Evidence is explicitly **not run**.
 
 Later slices add RTL binding, simulation, formal execution, IP-XACT exchange, and reviewable agent implementation proposals.
 

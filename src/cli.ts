@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { apply, diff, ProjectError, revision, validate } from "./core.ts";
+import {
+  applyToDisk,
+  createProject,
+  importProject,
+  readProject,
+} from "./store.ts";
+import { serve } from "./server.ts";
+const usage = `RTL Canvas — shared graph tools\n\n  init <directory> [--from <design.json> <view.json>]\n  inspect <directory> [--json]\n  validate <directory> [--json]\n  diff <before-directory> <after-directory> [--json]\n  propose <directory> <operations.json> <proposal.json>\n  preview <directory> <proposal.json> [--json]\n  apply <directory> <proposal.json> [--json]\n  export <directory> <new-output-directory>\n  serve <directory> [--port <port>]\n\npropose creates a revision-bound proposal. Edit its author/title/rationale before sharing.\nAll results are JSON; --json is accepted for scripts. Exit 1: validation/conflict; 2: usage/IO.\n`;
+const json = (x: unknown) => console.log(JSON.stringify(x, null, 2));
+try {
+  const args = process.argv.slice(2).filter((a) => a !== "--json"),
+    [command, directory, ...rest] = args;
+  if (!command || command === "--help" || command === "help") {
+    console.log(usage);
+  } else {
+    if (!directory) throw new Error(usage);
+    if (command === "init") {
+      if (rest.length && (rest[0] !== "--from" || rest.length !== 3))
+        throw new Error(usage);
+      const example = fileURLToPath(
+        new URL("../examples/stream-pipeline/", import.meta.url),
+      );
+      const project = await importProject(
+        rest[1] ?? join(example, "design.json"),
+        rest[2] ?? join(example, "view.json"),
+      );
+      json({
+        directory: resolve(directory),
+        revision: await createProject(directory, project),
+      });
+    } else if (command === "serve") {
+      if (rest.length && (rest[0] !== "--port" || rest.length !== 2))
+        throw new Error(usage);
+      const port = rest[1] === undefined ? 4317 : Number(rest[1]);
+      if (!Number.isInteger(port) || port < 0 || port > 65535)
+        throw new Error("Invalid port");
+      const { url } = await serve(directory, port);
+      console.log(
+        `RTL Canvas: ${url}\nLocal project: ${resolve(directory)}\nCtrl+C to stop.`,
+      );
+    } else if (["inspect", "validate"].includes(command)) {
+      if (rest.length) throw new Error(usage);
+      const project = await readProject(directory),
+        diagnostics = validate(project);
+      json(
+        command === "inspect"
+          ? { project, revision: await revision(project), diagnostics }
+          : {
+              valid: !diagnostics.some((d) => d.severity === "error"),
+              diagnostics,
+              revision: await revision(project),
+            },
+      );
+    } else if (command === "diff") {
+      if (rest.length !== 1) throw new Error(usage);
+      json(diff(await readProject(directory), await readProject(rest[0])));
+    } else if (command === "propose") {
+      if (rest.length !== 2) throw new Error(usage);
+      const project = await readProject(directory),
+        operations = JSON.parse(await readFile(rest[0], "utf8"));
+      const proposal = {
+        format: "rtl-canvas-proposal",
+        version: 0,
+        id: `proposal_${Date.now()}`,
+        author: "cli",
+        title: "Proposed graph changes",
+        rationale: "Review these operations before applying.",
+        base: await revision(project),
+        operations,
+      };
+      await apply(project, proposal);
+      await writeFile(rest[1], JSON.stringify(proposal, null, 2) + "\n", {
+        flag: "wx",
+      });
+      json({ proposal: resolve(rest[1]), base: proposal.base });
+    } else if (command === "preview" || command === "apply") {
+      if (rest.length !== 1) throw new Error(usage);
+      const proposal = JSON.parse(await readFile(rest[0], "utf8"));
+      if (command === "apply") json(await applyToDisk(directory, proposal));
+      else {
+        const before = await readProject(directory),
+          after = await apply(before, proposal);
+        json({
+          diff: diff(before, after),
+          diagnostics: validate(after),
+          project: after,
+        });
+      }
+    } else if (command === "export") {
+      if (rest.length !== 1) throw new Error(usage);
+      const project = await readProject(directory);
+      await mkdir(rest[0]);
+      for (const key of ["design", "view"] as const)
+        await writeFile(
+          join(rest[0], `${key}.json`),
+          JSON.stringify(project[key], null, 2) + "\n",
+          { flag: "wx" },
+        );
+      json({ directory: resolve(rest[0]) });
+    } else throw new Error(usage);
+  }
+} catch (e) {
+  json(
+    e instanceof ProjectError
+      ? { diagnostics: e.diagnostics }
+      : { error: (e as Error).message },
+  );
+  process.exitCode = e instanceof ProjectError ? 1 : 2;
+}

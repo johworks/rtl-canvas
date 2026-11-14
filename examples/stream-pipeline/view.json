@@ -1,5 +1,5 @@
 {
-  "format": "rtl-canvas-view-proposal",
+  "format": "rtl-canvas-view",
   "version": 0,
   "design": "stream_pipeline",
   "id": "overview",

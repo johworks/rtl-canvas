@@ -1,0 +1,31 @@
+{
+  "name": "rtl-canvas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "rtlcanvas": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "cli": "node src/cli.ts",
+    "start": "node src/cli.ts serve",
+    "schema": "node scripts/schema.mjs",
+    "format": "prettier --write src/*.ts web scripts test package.json tsconfig.json",
+    "pretest": "npm run build"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}

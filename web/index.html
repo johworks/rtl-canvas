@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RTL Canvas</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#" id="brand"
+        ><span class="mark">▧</span> RTL Canvas
+        <small>LOCAL WORKSPACE</small></a
+      >
+      <div class="header-right">
+        <span id="save-state">Loading…</span><button id="reload">Reload</button
+        ><button id="save" class="primary" disabled>Save changes</button>
+      </div>
+    </header>
+    <main>
+      <aside class="left">
+        <section>
+          <div class="eyebrow">PROJECT</div>
+          <h1 id="project-name">Design workspace</h1>
+          <p class="muted" id="counts"></p>
+        </section>
+        <section>
+          <div class="section-title">COMPONENT LIBRARY <span>+</span></div>
+          <div id="library"></div>
+        </section>
+        <section>
+          <div class="section-title">VERIFICATION SCOPES</div>
+          <p class="muted">
+            Select a scope to inspect its members, assumptions, and boundary
+            crossings.
+          </p>
+          <div id="boundaries"></div>
+          <button id="new-boundary" class="wide">+ Create boundary</button>
+        </section>
+        <section class="legend">
+          <div><i class="dot simulation"></i> Simulation boundary</div>
+          <div><i class="dot formal"></i> Formal boundary</div>
+          <p>
+            Evidence is <b>not run</b>. No simulator or formal tool is
+            connected.
+          </p>
+        </section>
+      </aside>
+      <section class="workspace">
+        <div class="canvas-toolbar">
+          <div>
+            <span class="eyebrow">DESIGN</span>
+            <strong id="view-name">Overview</strong>
+          </div>
+          <div class="tools">
+            <button id="zoom-out" aria-label="Zoom out">−</button
+            ><button id="zoom-in" aria-label="Zoom in">+</button
+            ><button id="fit">Fit</button><button id="arrange">Arrange</button>
+          </div>
+        </div>
+        <div id="canvas-wrap">
+          <svg
+            id="canvas"
+            role="img"
+            aria-label="RTL design graph with editable blocks and verification boundaries"
+          >
+            <defs>
+              <pattern
+                id="grid"
+                width="24"
+                height="24"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="1" cy="1" r="1" fill="#cbd5df" />
+              </pattern>
+              <marker
+                id="arrow"
+                markerWidth="8"
+                markerHeight="8"
+                refX="7"
+                refY="4"
+                orient="auto"
+              >
+                <path d="M0 0 L8 4 L0 8" fill="none" stroke="context-stroke" />
+              </marker>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+            <g id="scene"></g>
+          </svg>
+          <div class="canvas-hint">
+            Drag blocks to arrange · Drag background to pan · Scroll to zoom ·
+            Select a connection to edit
+          </div>
+        </div>
+        <div id="message" role="status" aria-live="polite"></div>
+        <section class="review">
+          <div class="review-top">
+            <div>
+              <span class="eyebrow">CHANGE REVIEW</span>
+              <h2 id="review-title">No pending changes</h2>
+            </div>
+            <div class="tools">
+              <label class="button" for="proposal-file">Load proposal</label
+              ><input
+                id="proposal-file"
+                type="file"
+                accept="application/json,.json"
+                hidden
+              /><button id="download">Export proposal</button
+              ><button id="discard">Discard</button>
+            </div>
+          </div>
+          <p id="rationale" class="muted">
+            Manual edits and agent proposals use the same project operations.
+          </p>
+          <div id="changes"></div>
+        </section>
+      </section>
+      <aside class="right">
+        <div class="eyebrow">INSPECTOR</div>
+        <div id="inspector"></div>
+        <section class="diagnostics">
+          <div class="section-title">PROJECT CHECKS</div>
+          <div id="diagnostics"></div>
+        </section>
+        <section>
+          <div class="section-title">CONNECT INTERFACES</div>
+          <form id="connect-form">
+            <label>Producer<select id="from" required></select></label
+            ><label>Consumer<select id="to" required></select></label
+            ><button class="wide" type="submit">Connect</button>
+          </form>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+src/validators.cjs
+schemas/
+dist/
+node_modules/
+.local/
+test/browser-smoke.playwright.js
