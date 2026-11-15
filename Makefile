@@ -2,11 +2,18 @@
 
 PROJECT ?= .local/my-project
 PORT ?= 4317
+EXAMPLE ?= stream-pipeline
+AXI_PROJECT ?= .local/axi-memory
+SIM ?= verilator
+BOUNDARY ?= memory_system
 
 .PHONY: help install build init run check test
 
 help:
 	@printf '%s\n' \
+	  'make axi      Open the AXI master / CDC / RAM demo' \
+	  'make sim      Run an AXI boundary test (requires nix develop .#sim)' \
+	  'make sim-all  Run both simulators plus clock/reset/fault scenarios' \
 	  'make run      Install dependencies, build, initialize if needed, and launch' \
 	  'make build    Install dependencies and build the CLI and editor' \
 	  'make init     Build and initialize PROJECT without overwriting it' \
@@ -29,7 +36,7 @@ build: install
 
 init: build
 	@if [ ! -e "$(PROJECT)/project.json" ]; then \
-	  node dist/cli.js init "$(PROJECT)"; \
+	  node dist/cli.js init "$(PROJECT)" --from "examples/$(EXAMPLE)/design.json" "examples/$(EXAMPLE)/view.json"; \
 	else \
 	  printf 'Using existing project: %s\n' "$(PROJECT)"; \
 	fi
@@ -43,3 +50,17 @@ check: install
 
 test: install
 	npm test
+
+.PHONY: axi axi-init sim sim-all
+
+axi:
+	$(MAKE) run PROJECT="$(AXI_PROJECT)" EXAMPLE=axi-memory
+
+axi-init:
+	$(MAKE) init PROJECT="$(AXI_PROJECT)" EXAMPLE=axi-memory
+
+sim: axi-init
+	node dist/cli.js simulate "$(AXI_PROJECT)" --backend "$(SIM)" --boundary "$(BOUNDARY)"
+
+sim-all: axi-init
+	node scripts/sim-regression.mjs "$(AXI_PROJECT)"

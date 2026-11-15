@@ -11,7 +11,7 @@ Each milestone should leave a usable increment. Issue-sized tasks below can be c
 
 ## M1 — Shared graph and editable canvas (initial slice completed)
 
-Implemented and locally verified on 2026-11-14. See [usage](USAGE.md) for commands and explicit v0 limits, and [ADR 0002](decisions/0002-shared-core-and-storage.md) for stack/storage decisions. Hierarchy is validated but rendered flat; Arrange is a simple grid. All evidence remains not run.
+Implemented and locally verified on 2026-11-14. See [usage](USAGE.md) for commands and explicit v0 limits, and [ADR 0002](decisions/0002-shared-core-and-storage.md) for stack/storage decisions. Hierarchy is validated but rendered flat; Arrange is a simple grid. The stream fixture still has no executable harness; its evidence remains not run.
 
 1. **Choose implementation stack through a narrow spike.** Compare Python-core/local-API and TypeScript-core options on packaging, headless use, validation reuse, and EDA integration. Record a decision. Avoid a large UI framework evaluation.
 2. **Define v0 schema and semantic validation.** Components/instances, protocol definitions/interface instances, connections, clock/reset domains, verification boundaries, and separate views. Reject duplicate IDs, broken references, incompatible interface parameters, and invalid boundary membership. Mark unresolved intent explicitly.
@@ -21,7 +21,9 @@ Implemented and locally verified on 2026-11-14. See [usage](USAGE.md) for comman
 
 Acceptance: create the example through CLI, open it in GUI, edit one connection and move one block, save/reload, and inspect the change through CLI. A layout-only change produces no semantic diff. Invalid edits are reported consistently in both clients. A stale proposal is rejected. All verification badges still say not run. No EDA tools are required.
 
-## M2 — AXI master → CDC bridge → AXI memory
+## M2 — AXI master → CDC bridge → AXI memory (fixed-demo slice implemented)
+
+The version 1 graph, bound RTL, both simulator adapters, run snapshots/artifacts, cancellation/timeouts, and GUI evidence are implemented. The 16-scenario regression exercises both backends and expected fault failures. General hardware elaboration remains deferred; this adapter rejects unsupported graph edits.
 
 The user-selected demo is an AXI master, buffered clock-domain crossing, and AXI RAM. See the [demo specification](../examples/axi-memory/README.md) for the initial burst profile, verification boundaries, and staged acceptance criteria. The stream example remains a small core regression fixture.
 

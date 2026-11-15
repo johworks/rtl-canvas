@@ -5,9 +5,11 @@ export interface Protocol {
   signals: {
     id: string;
     width: number | string;
+    channel?: string;
     producer_direction: "in" | "out";
     consumer_direction: "in" | "out";
   }[];
+  role_labels?: { producer: string; consumer: string };
   behavior?: string;
   behavioral_checks: string[];
 }
@@ -25,7 +27,21 @@ export interface Domain {
 export interface Component {
   id: string;
   label: string;
-  implementation: { status: "unimplemented" };
+  implementation:
+    | { status: "unimplemented" }
+    | {
+        status: "rtl";
+        module: string;
+        files: string[];
+        parameters: Record<string, number>;
+        port_map: Record<string, string>;
+      };
+  clock_crossings?: {
+    from: string;
+    to: string;
+    mechanism: "async_fifo";
+    reset_policy: "coordinated";
+  }[];
   interfaces: { id: string; protocol: string; role: "producer" | "consumer" }[];
 }
 export interface Instance {
@@ -33,6 +49,7 @@ export interface Instance {
   label?: string;
   component: string;
   clock_domain: string;
+  interface_domains?: Record<string, string>;
   parent?: string;
   interface_parameters: Record<string, Record<string, Parameter>>;
 }
@@ -55,14 +72,14 @@ export interface Spec {
   id: string;
   boundary: string;
   kind: "simulation" | "formal";
-  status: "planned";
-  harness: null;
+  status: "planned" | "bound";
+  harness: string | null;
   intent: string;
   assumptions?: string[];
 }
 export interface Design {
   format: "rtl-canvas-design";
-  version: 0;
+  version: 0 | 1;
   id: string;
   protocols: Protocol[];
   clock_domains: Domain[];
@@ -105,6 +122,7 @@ export type Entity =
   | Boundary
   | Spec;
 export type Operation =
+  | { op: "upgrade"; version: 1 }
   | { op: "put"; collection: Collection; value: Entity }
   | { op: "remove"; collection: Collection; id: string }
   | { op: "move"; instance: string; x: number; y: number }

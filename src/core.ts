@@ -9,6 +9,7 @@ import type {
   Collection,
   Entity,
   Endpoint,
+  Instance,
 } from "./types.ts";
 export const collections: Collection[] = [
   "protocols",
@@ -60,6 +61,9 @@ function shape(kind: keyof typeof checks, value: unknown): Diagnostic[] {
     message: `${e.message} ${JSON.stringify(e.params)}`,
   }));
 }
+export function interfaceDomain(instance: Instance, port: string): string {
+  return instance.interface_domains?.[port] ?? instance.clock_domain;
+}
 export function boundaryMembers(d: Design, id: string): Set<string> {
   const b = d.verification_boundaries.find((b) => b.id === id);
   const members = new Set(b?.members ?? []);
@@ -101,6 +105,28 @@ export function validate(project: {
     }
   };
   for (const c of collections) unique(d[c], `/design/${c}`);
+  if (
+    d.version === 0 &&
+    (d.verification_specs.some(
+      (s) => s.status !== "planned" || s.harness !== null,
+    ) ||
+      d.instances.some((i) => i.interface_domains !== undefined) ||
+      d.components.some(
+        (c) =>
+          c.clock_crossings !== undefined ||
+          c.implementation.status !== "unimplemented",
+      ) ||
+      d.protocols.some(
+        (p) =>
+          p.role_labels !== undefined ||
+          p.signals.some((s) => s.channel !== undefined),
+      ))
+  )
+    add(
+      "FEATURE_VERSION",
+      "/design/version",
+      "These features require version 1; apply an upgrade operation explicitly.",
+    );
   const protocols = new Map(d.protocols.map((p) => [p.id, p])),
     components = new Map(d.components.map((c) => [c.id, c])),
     instances = new Map(d.instances.map((i) => [i.id, i]));
@@ -131,10 +157,79 @@ export function validate(project: {
           `Unknown protocol ${i.protocol}`,
         );
   }
+  for (const c of d.components) {
+    for (const crossing of c.clock_crossings ?? []) {
+      const from = c.interfaces.find((p) => p.id === crossing.from),
+        to = c.interfaces.find((p) => p.id === crossing.to);
+      if (!from || !to || from.id === to.id)
+        add(
+          "CROSSING_REF",
+          `/components/${c.id}`,
+          "Crossing requires two distinct existing interfaces",
+        );
+      else if (
+        from.role !== "consumer" ||
+        to.role !== "producer" ||
+        from.protocol !== to.protocol
+      )
+        add(
+          "CROSSING_PROTOCOL",
+          `/components/${c.id}`,
+          "Crossing must join target and initiator interfaces of the same protocol",
+        );
+    }
+    if (c.implementation.status === "rtl") {
+      for (const file of c.implementation.files)
+        if (file.startsWith("/") || file.split(/[\\/]/).includes(".."))
+          add(
+            "SOURCE_PATH",
+            `/components/${c.id}`,
+            "RTL sources must be relative paths without parent traversal",
+          );
+      for (const port of c.interfaces)
+        for (const sig of protocols.get(port.protocol)?.signals ?? [])
+          if (!c.implementation.port_map[`${port.id}.${sig.id}`])
+            add(
+              "PORT_MAP",
+              `/components/${c.id}`,
+              `Missing physical mapping for ${port.id}.${sig.id}`,
+            );
+    }
+  }
   for (const i of d.instances) {
     const path = `/instances/${i.id}`,
       c = components.get(i.component);
     if (!c) add("COMPONENT_REF", path, `Unknown component ${i.component}`);
+    for (const [port, domain] of Object.entries(i.interface_domains ?? {})) {
+      if (!c?.interfaces.some((p) => p.id === port))
+        add("INTERFACE_REF", path, `Unknown domain binding interface ${port}`);
+      if (!d.clock_domains.some((d) => d.id === domain))
+        add("DOMAIN_REF", path, `Unknown interface domain ${domain}`);
+    }
+    if (
+      c &&
+      new Set(c.interfaces.map((p) => interfaceDomain(i, p.id))).size > 1
+    ) {
+      const covered = new Set(
+        (c.clock_crossings ?? []).flatMap((x) => [x.from, x.to]),
+      );
+      if (c.interfaces.some((port) => !covered.has(port.id)))
+        add(
+          "UNDECLARED_CROSSING",
+          path,
+          "Each interface of a multi-domain block must participate in an explicit crossing declaration",
+        );
+    }
+    for (const cross of c?.clock_crossings ?? []) {
+      const a = i.interface_parameters[cross.from],
+        b = i.interface_parameters[cross.to];
+      if (a && b && canonical(a) !== canonical(b))
+        add(
+          "CROSSING_WIDTH",
+          path,
+          "An async FIFO crossing must preserve interface parameters",
+        );
+    }
     if (!d.clock_domains.some((x) => x.id === i.clock_domain))
       add("DOMAIN_REF", path, `Unknown clock domain ${i.clock_domain}`);
     if (i.parent && !instances.has(i.parent))
@@ -200,11 +295,11 @@ export function validate(project: {
       add("ROLE_MISMATCH", path, "Connect a producer to a consumer");
     if (a.port.protocol !== b.port.protocol)
       add("PROTOCOL_MISMATCH", path, "Endpoint protocols differ");
-    if (a.i.clock_domain !== b.i.clock_domain)
+    if (interfaceDomain(a.i, a.port.id) !== interfaceDomain(b.i, b.port.id))
       add(
         "DOMAIN_CROSSING",
         path,
-        "Direct cross-domain connections are unsupported; use an explicit bridge in a later format",
+        "Connection endpoints have different clock/reset domains; connect through a declared bridge",
       );
     for (const e of [c.from, c.to]) {
       const key = `${e.instance}.${e.interface}`;
@@ -232,6 +327,23 @@ export function validate(project: {
           `/verification_boundaries/${b.id}`,
           `Unknown member ${id}`,
         );
+  for (const s of d.verification_specs) {
+    if ((s.status === "planned") !== (s.harness === null))
+      add(
+        "HARNESS_BINDING",
+        `/verification_specs/${s.id}`,
+        "Planned checks require a null harness; bound checks require a path",
+      );
+    if (
+      s.harness &&
+      (s.harness.startsWith("/") || s.harness.split(/[\\/]/).includes(".."))
+    )
+      add(
+        "HARNESS_PATH",
+        `/verification_specs/${s.id}`,
+        "Harness path must be relative without parent traversal",
+      );
+  }
   for (const s of d.verification_specs)
     if (!d.verification_boundaries.some((b) => b.id === s.boundary))
       add(
@@ -280,6 +392,7 @@ export async function apply(
     );
   const next = structuredClone(project);
   for (const op of proposal.operations) {
+    if (op.op === "upgrade") next.design.version = 1;
     if (op.op === "put") {
       const list = next.design[op.collection] as Entity[];
       const index = list.findIndex((x) => x.id === op.value.id);
@@ -317,6 +430,15 @@ export function diff(before: Project, after: Project) {
     id: string;
     kind: "added" | "removed" | "changed";
   }[] = [];
+  if (
+    before.design.version !== after.design.version ||
+    before.design.id !== after.design.id
+  )
+    changes.push({
+      collection: "design",
+      id: after.design.id,
+      kind: "changed",
+    });
   for (const c of collections) {
     const a = new Map((before.design[c] as Entity[]).map((x) => [x.id, x])),
       b = new Map((after.design[c] as Entity[]).map((x) => [x.id, x]));

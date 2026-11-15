@@ -1,6 +1,6 @@
 # Architecture proposal
 
-This document describes the intended architecture. The first shared-model/editor slice is implemented; see [usage](USAGE.md) for actual v0 support and [status](STATUS.md) for validation. RTL binding, tool execution, evidence, and IP-XACT exchange below remain proposals.
+This document describes the intended architecture. The first shared-model/editor slice is implemented; see [usage](USAGE.md) for actual v0 support and [status](STATUS.md) for validation. The fixed AXI demo now has RTL bindings, simulation execution and evidence; broader elaboration, formal and IP-XACT exchange below remain proposals.
 
 ## Shared model and operations
 

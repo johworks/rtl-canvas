@@ -1,0 +1,27 @@
+{
+  "format": "rtl-canvas-view",
+  "version": 0,
+  "design": "axi_memory",
+  "id": "axi_overview",
+  "nodes": [
+    {
+      "instance": "master",
+      "x": 80,
+      "y": 190
+    },
+    {
+      "instance": "cdc",
+      "x": 420,
+      "y": 190
+    },
+    {
+      "instance": "memory",
+      "x": 760,
+      "y": 190
+    }
+  ],
+  "visible_boundaries": [
+    "memory_system",
+    "cdc_transport"
+  ]
+}

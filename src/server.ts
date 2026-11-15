@@ -4,10 +4,17 @@ import { resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { apply, diff, ProjectError, revision, validate } from "./core.ts";
 import { readProject, applyToDisk } from "./store.ts";
+import {
+  runVerification,
+  listEvidence,
+  defaultRunOptions,
+  artifactPath,
+} from "./runs.ts";
 export async function serve(directory: string, port = 4317) {
   const root = resolve(directory);
   await readProject(root);
   const token = randomBytes(24).toString("hex");
+  let activeRun: AbortController | null = null;
   const server = createServer(async (req, res) => {
     const send = (status: number, data: unknown) => {
       res.writeHead(status, {
@@ -41,7 +48,69 @@ export async function serve(directory: string, port = 4317) {
             project,
             revision: await revision(project),
             diagnostics: validate(project),
+            evidence: await listEvidence(root),
           });
+          return;
+        }
+        if (req.method === "GET" && url.pathname === "/api/artifact") {
+          const file = await artifactPath(
+            root,
+            url.searchParams.get("run") ?? "",
+            url.searchParams.get("path") ?? "",
+          );
+          res.writeHead(200, {
+            "Content-Type": "application/octet-stream",
+            "Cache-Control": "no-store",
+          });
+          res.end(await readFile(file));
+          return;
+        }
+        if (req.method === "POST" && url.pathname === "/api/cancel") {
+          activeRun?.abort();
+          send(200, { cancelled: !!activeRun });
+          return;
+        }
+        if (req.method === "POST" && url.pathname === "/api/run") {
+          if (!req.headers["content-type"]?.startsWith("application/json")) {
+            send(415, { error: "Expected application/json" });
+            return;
+          }
+          let body = "";
+          for await (const chunk of req) {
+            body += chunk;
+            if (body.length > 10000) {
+              send(413, { error: "Run request too large" });
+              return;
+            }
+          }
+          const requested = JSON.parse(body);
+          if (
+            !requested ||
+            Array.isArray(requested) ||
+            Object.keys(requested).some(
+              (k) => !Object.hasOwn(defaultRunOptions, k),
+            )
+          ) {
+            send(400, { error: "Unknown run option" });
+            return;
+          }
+          // Acquire after reading the body: another request can arrive while
+          // that read is awaiting chunks. No await may separate check and set.
+          if (activeRun) {
+            send(409, { error: "A verification run is already active" });
+            return;
+          }
+          activeRun = new AbortController();
+          try {
+            const run = await runVerification(
+              root,
+              { ...defaultRunOptions, ...requested },
+              activeRun.signal,
+            );
+            send(200, { run, evidence: await listEvidence(root) });
+          } finally {
+            activeRun = null;
+          }
           return;
         }
         if (
@@ -115,6 +184,16 @@ export async function serve(directory: string, port = 4317) {
   await new Promise<void>((ok, no) => {
     server.once("error", no);
     server.listen(port, "127.0.0.1", ok);
+  });
+  const shutdown = () => {
+    activeRun?.abort();
+    server.close();
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+  server.once("close", () => {
+    process.removeListener("SIGINT", shutdown);
+    process.removeListener("SIGTERM", shutdown);
   });
   const address = server.address() as { port: number };
   return { server, url: `http://127.0.0.1:${address.port}/#${token}` };

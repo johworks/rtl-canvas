@@ -17,7 +17,8 @@
     "start": "node src/cli.ts serve",
     "schema": "node scripts/schema.mjs",
     "format": "prettier --write src/*.ts web scripts test package.json tsconfig.json",
-    "pretest": "npm run build"
+    "pretest": "npm run build",
+    "generate-demo": "node scripts/generate-axi-demo.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0"

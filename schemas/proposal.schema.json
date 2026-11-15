@@ -50,6 +50,22 @@
             "type": "object",
             "properties": {
               "op": {
+                "const": "upgrade"
+              },
+              "version": {
+                "const": 1
+              }
+            },
+            "required": [
+              "op",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
                 "const": "put"
               },
               "collection": {
@@ -329,6 +345,10 @@
                   }
                 ]
               },
+              "channel": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
               "producer_direction": {
                 "enum": [
                   "in",
@@ -350,6 +370,24 @@
             ],
             "additionalProperties": false
           }
+        },
+        "role_labels": {
+          "type": "object",
+          "properties": {
+            "producer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "consumer": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "producer",
+            "consumer"
+          ],
+          "additionalProperties": false
         },
         "behavior": {
           "type": "string",
@@ -443,16 +481,96 @@
           "minLength": 1
         },
         "implementation": {
-          "type": "object",
-          "properties": {
-            "status": {
-              "const": "unimplemented"
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "unimplemented"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "rtl"
+                },
+                "module": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "parameters": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "port_map": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "module",
+                "files",
+                "parameters",
+                "port_map"
+              ],
+              "additionalProperties": false
             }
+          ]
+        },
+        "clock_crossings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "mechanism": {
+                "const": "async_fifo"
+              },
+              "reset_policy": {
+                "const": "coordinated"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "mechanism",
+              "reset_policy"
+            ],
+            "additionalProperties": false
           },
-          "required": [
-            "status"
-          ],
-          "additionalProperties": false
+          "minItems": 1
         },
         "interfaces": {
           "type": "array",
@@ -509,6 +627,17 @@
         "clock_domain": {
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "interface_domains": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          }
         },
         "parent": {
           "type": "string",
@@ -636,10 +765,21 @@
           ]
         },
         "status": {
-          "const": "planned"
+          "enum": [
+            "planned",
+            "bound"
+          ]
         },
         "harness": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
         },
         "intent": {
           "type": "string",

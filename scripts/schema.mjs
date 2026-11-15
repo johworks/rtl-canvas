@@ -21,17 +21,22 @@ const defs = {
         additionalProperties: obj({ type: { const: "positive_integer" } }),
       },
       signals: arr(
-        obj({
-          id,
-          width: { anyOf: [{ type: "integer", minimum: 1 }, id] },
-          producer_direction: en("in", "out"),
-          consumer_direction: en("in", "out"),
-        }),
+        obj(
+          {
+            id,
+            width: { anyOf: [{ type: "integer", minimum: 1 }, id] },
+            channel: id,
+            producer_direction: en("in", "out"),
+            consumer_direction: en("in", "out"),
+          },
+          ["channel"],
+        ),
       ),
+      role_labels: obj({ producer: str, consumer: str }),
       behavior: str,
       behavioral_checks: arr(str),
     },
-    ["behavior"],
+    ["behavior", "role_labels"],
   ),
   domain: obj({
     id,
@@ -44,20 +49,52 @@ const defs = {
       deassertion: en("synchronous", "asynchronous"),
     }),
   }),
-  component: obj({
-    id,
-    label: str,
-    implementation: obj({ status: { const: "unimplemented" } }),
-    interfaces: arr(
-      obj({ id, protocol: id, role: en("producer", "consumer") }),
-    ),
-  }),
+  component: obj(
+    {
+      id,
+      label: str,
+      implementation: {
+        anyOf: [
+          obj({ status: { const: "unimplemented" } }),
+          obj({
+            status: { const: "rtl" },
+            module: id,
+            files: arr(str, { minItems: 1, uniqueItems: true }),
+            parameters: {
+              type: "object",
+              propertyNames: id,
+              additionalProperties: { type: "integer" },
+            },
+            port_map: { type: "object", additionalProperties: id },
+          }),
+        ],
+      },
+      clock_crossings: arr(
+        obj({
+          from: id,
+          to: id,
+          mechanism: { const: "async_fifo" },
+          reset_policy: { const: "coordinated" },
+        }),
+        { minItems: 1 },
+      ),
+      interfaces: arr(
+        obj({ id, protocol: id, role: en("producer", "consumer") }),
+      ),
+    },
+    ["clock_crossings"],
+  ),
   instance: obj(
     {
       id,
       label: str,
       component: id,
       clock_domain: id,
+      interface_domains: {
+        type: "object",
+        propertyNames: id,
+        additionalProperties: id,
+      },
       parent: id,
       interface_parameters: {
         type: "object",
@@ -71,7 +108,7 @@ const defs = {
         },
       },
     },
-    ["label", "parent"],
+    ["label", "parent", "interface_domains"],
   ),
   endpoint: obj({ instance: id, interface: id }),
   connection: obj({ id, from: ref("endpoint"), to: ref("endpoint") }),
@@ -86,8 +123,8 @@ const defs = {
       id,
       boundary: id,
       kind: en("simulation", "formal"),
-      status: { const: "planned" },
-      harness: { type: "null" },
+      status: en("planned", "bound"),
+      harness: { anyOf: [{ type: "null" }, str] },
       intent: str,
       assumptions: arr(str),
     },
@@ -105,7 +142,7 @@ const collections = {
 };
 const design = obj({
   format: { const: "rtl-canvas-design" },
-  version: { const: 0 },
+  version: en(0, 1),
   id,
   ...Object.fromEntries(
     Object.entries(collections).map(([k, v]) => [k, arr(ref(v))]),
@@ -126,6 +163,7 @@ const view = obj({
   visible_boundaries: arr(id, { uniqueItems: true }),
 });
 const operations = [
+  obj({ op: { const: "upgrade" }, version: { const: 1 } }),
   ...Object.entries(collections).map(([k, v]) =>
     obj({ op: { const: "put" }, collection: { const: k }, value: ref(v) }),
   ),

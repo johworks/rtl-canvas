@@ -552,3 +552,46 @@ code {
 [hidden] {
   display: none !important;
 }
+
+.run-result {
+  border-top: 1px solid #dce3ea;
+  padding: 10px 0;
+  font-size: 11px;
+}
+.run-result p {
+  color: #74869a;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.run-result button {
+  font-size: 10px;
+  padding: 5px;
+  margin: 3px 2px 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.run-result summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.result-pass {
+  background: #e3f4ec;
+  color: #21744b;
+}
+.result-fail,
+.result-error {
+  background: #fbe8eb;
+  color: #a3394c;
+}
+.result-stale {
+  background: #fff1d8;
+  color: #976719;
+}
+@media (min-width: 801px) {
+  aside.right {
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
+  }
+}

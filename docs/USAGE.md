@@ -96,7 +96,7 @@ The schemas are generated from `scripts/schema.mjs`, as are the shared standalon
 
 Only one writer may hold `.rtlcanvas.lock/` at a time. Lock contention is an error rather than an implicit retry. If a process was killed while saving, stop/check all RTL Canvas writers for that project before removing this lock directory. Read the project with `inspect` afterward. Do not remove locks belonging to active writers. The committed manifest remains authoritative; extra unreferenced object files do not affect it.
 
-This is a local editor, not a sandbox. Opening projects does not run their commands. The server does not provide a tool-execution endpoint. Directly changing immutable objects will produce an integrity error; use proposals or export/import instead.
+This is a local editor, not a sandbox. Opening projects does not run their commands. The server runs the fixed AXI simulation adapter only after an explicit authenticated run request. Directly changing immutable objects will produce an integrity error; use proposals or export/import instead.
 
 ## Validation
 
@@ -108,3 +108,30 @@ npm run build
 ```
 
 The Node tests exercise semantic failures, proposal conflicts, atomic store behavior, CLI round trips, and the local API. `test/browser-smoke.playwright.js` is a Playwright function to run against a freshly initialized project with the editor already open. It adds/edits blocks, tests invalid connectivity, drags a block, saves/reloads, loads a proposal, rejects a stale replay, and checks a narrow viewport. It is separate from `npm test` and needs a Playwright browser environment.
+
+## Version 1 AXI demo and simulation
+
+The stream fixture and its version 0 semantics above remain supported. Version 1 adds `interface_domains` overrides, channel metadata and role labels, declared `clock_crossings`, RTL source/module/port bindings, and bound harness paths. Old projects are never rewritten automatically. A proposal containing `{"op":"upgrade","version":1}` opts an existing project into the new design format; view/proposal/manifest versions stay unchanged.
+
+```sh
+nix develop .#sim
+make axi
+make sim SIM=icarus BOUNDARY=ram_unit
+make sim-all
+```
+
+The GUI run button uses the selected simulator and boundary. Cancel terminates the process group; partial logs remain. Save or discard pending edits before running. The latest run determines each boundary badge; inspect history for the other seeds, clock scenarios, or previous failures. Formal boundaries stay not run. Each simulation boundary has a real harness binding; this is separate from the outcome of any run.
+
+```sh
+node dist/cli.js simulate .local/axi-memory --backend verilator --boundary cdc_transport --seed 73 --period 6 --phase 2 --timeout 180
+node dist/cli.js simulate .local/axi-memory --backend icarus --boundary memory_system --fault
+node dist/cli.js evidence .local/axi-memory --json
+```
+
+The fault command deliberately corrupts read data and exits 1 with a measured failing assertion. Available execution states distinguish completion, error, unavailable/unsupported tools, timeout and cancellation; unknown outcomes are never treated as pass. CLI run cancellation also handles SIGINT/SIGTERM. The server cancels its active run on orderly shutdown.
+
+Run artifacts are stored separately in `.rtlcanvas/runs/<id>/`: exact input snapshots, design and input manifests, resolved command, tool versions, test results, logs and waveforms. Downloads through the GUI are limited to listed artifacts up to 50 MB; larger files remain available locally. No cache or automatic garbage collection exists.
+
+Design, RTL, harness, dependency or tool changes invalidate prior results; layout changes do not. Viewing without the simulation tools labels otherwise matching results as source-current with tool environment unchecked. Reload to refresh external CLI runs. A hard-killed process can leave a historical running record; recovery is not yet automatic.
+
+The adapter is deliberately restricted to the shipped AXI demo topology, fixed widths, and verification scopes. Editing hardware metadata without matching RTL elaboration is rejected. A generic backend/plugin API, arbitrary module import, formal execution, and physical CDC signoff remain future work. See the [demo guide](../examples/axi-memory/README.md) for the tested profile, source provenance, and operating assumptions.

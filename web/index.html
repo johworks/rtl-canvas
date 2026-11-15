@@ -42,8 +42,8 @@
           <div><i class="dot simulation"></i> Simulation boundary</div>
           <div><i class="dot formal"></i> Formal boundary</div>
           <p>
-            Evidence is <b>not run</b>. No simulator or formal tool is
-            connected.
+            Simulation evidence appears per boundary. Formal checks remain
+            <b>not run</b>.
           </p>
         </section>
       </aside>
@@ -120,6 +120,21 @@
       <aside class="right">
         <div class="eyebrow">INSPECTOR</div>
         <div id="inspector"></div>
+        <section>
+          <div class="section-title">RUN VERIFICATION</div>
+          <label>Boundary<select id="run-boundary"></select></label
+          ><label
+            >Simulator<select id="run-backend">
+              <option value="verilator">Verilator</option>
+              <option value="icarus">Icarus Verilog</option>
+            </select></label
+          ><button id="run-test" class="wide">Run simulation</button
+          ><button id="cancel-run" class="wide" disabled>Cancel run</button>
+          <p class="muted">
+            Requires the simulation shell. Runs use the saved design.
+          </p>
+          <div id="evidence"></div>
+        </section>
         <section class="diagnostics">
           <div class="section-title">PROJECT CHECKS</div>
           <div id="diagnostics"></div>

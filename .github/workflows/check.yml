@@ -14,5 +14,7 @@ jobs:
       - run: npm ci
       - run: npm run schema
       - run: git diff --exit-code -- schemas src/validators.cjs
+      - run: npm run generate-demo
+      - run: git diff --exit-code -- examples/axi-memory
       - run: npm run check
       - run: npm test

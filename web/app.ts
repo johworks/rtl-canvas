@@ -4,6 +4,7 @@ import {
   diff,
   revision,
   validate,
+  interfaceDomain,
 } from "../src/core.ts";
 import type {
   Project,
@@ -26,7 +27,15 @@ const token =
   location.hash.slice(1) || sessionStorage.getItem("rtlcanvas-token") || "";
 if (token) sessionStorage.setItem("rtlcanvas-token", token);
 history.replaceState(null, "", location.pathname);
+window.addEventListener("hashchange", () => {
+  if (location.hash.length > 1) {
+    sessionStorage.setItem("rtlcanvas-token", location.hash.slice(1));
+    location.reload();
+  }
+});
 $("brand").onclick = (e) => e.preventDefault();
+import type { EvidenceView } from "../src/runs.ts";
+let evidence: EvidenceView[] = [];
 let base: Project, current: Project, proposal: Proposal;
 let selection: {
   kind: "instance" | "connection" | "boundary";
@@ -70,6 +79,7 @@ async function freshProposal(): Promise<Proposal> {
 }
 async function reload() {
   const result = await api("project");
+  evidence = result.evidence ?? [];
   base = result.project;
   current = structuredClone(base);
   proposal = await freshProposal();
@@ -151,7 +161,7 @@ function node(p: Project, i: Instance, cls = "") {
     })
     .join(
       "",
-    )}<text class="badge" x="16" y="${size.h - 10}">UNIMPLEMENTED</text></g>`;
+    )}<text class="badge" x="16" y="${size.h - 10}">${esc(c.implementation.status.toUpperCase())} · ${esc([...new Set(c.interfaces.map((port) => interfaceDomain(i, port.id)))].join(" / "))}</text></g>`;
 }
 function draw() {
   const changes = diff(base, current).changes;
@@ -183,7 +193,7 @@ function draw() {
           ),
         ) + pad;
     const color = formal ? "#8b85b6" : "#b28b52";
-    content += `<g data-scope="${esc(id)}"><rect class="scope" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="12" fill="${color}" fill-opacity="${selection?.id === id ? ".10" : ".035"}" stroke="${color}"/><text class="scope-label" x="${left + 12}" y="${top + 17}" fill="${color}">${esc(b.label)} · NOT RUN</text></g>`;
+    content += `<g data-scope="${esc(id)}"><rect class="scope" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="12" fill="${color}" fill-opacity="${selection?.id === id ? ".10" : ".035"}" stroke="${color}"/><text class="scope-label" x="${left + 12}" y="${top + 17}" fill="${color}">${esc(b.label)} · ${esc(boundaryStatus(b.id).toUpperCase())}</text></g>`;
   }
   for (const c of base.design.connections)
     if (
@@ -249,13 +259,13 @@ function render() {
   $("library").innerHTML = current.design.components
     .map(
       (c) =>
-        `<button class="library-item" data-add="${esc(c.id)}"><strong>▧ ${esc(c.label)} <span style="float:right">+</span></strong><small>${c.interfaces.length} interfaces · unimplemented</small></button>`,
+        `<button class="library-item" data-add="${esc(c.id)}"><strong>▧ ${esc(c.label)} <span style="float:right">+</span></strong><small>${c.interfaces.length} interfaces · ${esc(c.implementation.status)}</small></button>`,
     )
     .join("");
   $("boundaries").innerHTML = current.design.verification_boundaries
     .map(
       (b) =>
-        `<button class="scope-item ${selection?.kind === "boundary" && selection.id === b.id ? "selected" : ""}" data-boundary="${esc(b.id)}"><span class="tag">not run</span><strong>${esc(b.label)}</strong><small>${boundaryMembers(current.design, b.id).size} members · ${
+        `<button class="scope-item ${selection?.kind === "boundary" && selection.id === b.id ? "selected" : ""}" data-boundary="${esc(b.id)}"><span class="tag result-${esc(boundaryStatus(b.id))}">${esc(boundaryStatus(b.id))}</span><strong>${esc(b.label)}</strong><small>${boundaryMembers(current.design, b.id).size} members · ${
           current.design.verification_specs
             .filter((s) => s.boundary === b.id)
             .map((s) => s.kind)
@@ -297,7 +307,7 @@ function render() {
             `<p class="${d.severity}">${esc(d.code)}: ${esc(d.message)}</p>`,
         )
         .join("")
-    : "References and connections valid.<br>No hardware verification has run.";
+    : "References and connections valid.<br>Verification evidence is shown per boundary.";
   for (const [select, role] of [
     ["from", "producer"],
     ["to", "consumer"],
@@ -316,6 +326,7 @@ function render() {
         .join("");
   }
   inspector();
+  renderEvidence();
   draw();
 }
 function inspector() {
@@ -334,10 +345,19 @@ function inspector() {
     const c = component(current, i),
       p = position(current, i.id);
     $("inspector").innerHTML =
-      `<h2>${esc(i.label ?? i.id)}</h2><code>${esc(i.id)}</code><form id="node-form"><label>Display name<input name="label" value="${esc(i.label ?? i.id)}" required></label><div class="field-pair"><label>X<input name="x" type="number" value="${p.x}" required></label><label>Y<input name="y" type="number" value="${p.y}" required></label></div><button class="wide">Update block</button></form><div class="detail-row">Clock domain <b>${esc(i.clock_domain)}</b></div><div class="detail-row">Parent <b>${esc(i.parent ?? "root")}</b></div><h3>Interfaces</h3>${c.interfaces
+      `<h2>${esc(i.label ?? i.id)}</h2><code>${esc(i.id)}</code><form id="node-form"><label>Display name<input name="label" value="${esc(i.label ?? i.id)}" required></label><div class="field-pair"><label>X<input name="x" type="number" value="${p.x}" required></label><label>Y<input name="y" type="number" value="${p.y}" required></label></div><button class="wide">Update block</button></form><div class="detail-row">Clock domain <b>${esc(i.clock_domain)}</b></div><div class="detail-row">Parent <b>${esc(i.parent ?? "root")}</b></div><h3>Implementation</h3><p class="muted">${c.implementation.status === "rtl" ? esc(c.implementation.module) + "<br>" + c.implementation.files.map(esc).join("<br>") : "Unimplemented intent"}</p>${c.clock_crossings?.map((x) => `<p class="muted">${esc(x.from)} → ${esc(x.to)}: async FIFO; coordinated reset. CDC signoff not claimed.</p>`).join("") ?? ""}<h3>Interfaces</h3>${c.interfaces
         .map(
           (port) =>
-            `<div class="interface"><strong>${esc(port.id)} <span class="tag">${port.role}</span></strong><p>${esc(port.protocol)}</p><p>${esc(
+            `<div class="interface"><strong>${esc(port.id)} <span class="tag">${esc(current.design.protocols.find((p) => p.id === port.protocol)?.role_labels?.[port.role] ?? port.role)}</span></strong><p>${esc(port.protocol)} · ${esc(interfaceDomain(i, port.id))}</p><p>${esc(
+              [
+                ...new Set(
+                  current.design.protocols
+                    .find((p) => p.id === port.protocol)
+                    ?.signals.map((s) => s.channel)
+                    .filter(Boolean),
+                ),
+              ].join(" / "),
+            )}</p><p>${esc(
               Object.entries(i.interface_parameters[port.id] ?? {})
                 .map(([k, v]) => `${k}=${v ?? "unresolved"}`)
                 .join(", "),
@@ -349,21 +369,21 @@ function inspector() {
     $("node-form").onsubmit = (e) => {
       e.preventDefault();
       const data = new FormData(e.currentTarget as HTMLFormElement);
-      void action(() =>
-        stage(
-          {
+      void action(async () => {
+        const ops: Operation[] = [];
+        const label = String(data.get("label")),
+          x = Number(data.get("x")),
+          y = Number(data.get("y"));
+        if (label !== (i.label ?? i.id))
+          ops.push({
             op: "put",
             collection: "instances",
-            value: { ...i, label: String(data.get("label")) },
-          },
-          {
-            op: "move",
-            instance: i.id,
-            x: Number(data.get("x")),
-            y: Number(data.get("y")),
-          },
-        ),
-      );
+            value: { ...i, label },
+          });
+        if (x !== p.x || y !== p.y)
+          ops.push({ op: "move", instance: i.id, x, y });
+        if (ops.length) await stage(...ops);
+      });
     };
     $("delete-node").onclick = () =>
       void action(async () => {
@@ -438,7 +458,7 @@ function inspector() {
           .filter((s) => s.boundary === b.id)
           .map(
             (s) =>
-              `<div class="interface"><strong>${esc(s.kind)} <span class="tag">not run</span></strong><p>${esc(s.intent)}</p><p>Harness: not defined</p><p>Assumptions: ${esc(s.assumptions?.join("; ") || "not specified")}</p></div>`,
+              `<div class="interface"><strong>${esc(s.kind)} <span class="tag">${esc(boundaryStatus(s.boundary))}</span></strong><p>${esc(s.intent)}</p><p>${s.kind === "formal" ? "Formal harness not implemented" : "Simulation harness is resolved by the backend adapter"}</p><p>Assumptions: ${esc(s.assumptions?.join("; ") || "not specified")}</p></div>`,
           )
           .join("") || '<p class="muted">No checks defined.</p>'
       }`;
@@ -586,6 +606,7 @@ $("save").onclick = () =>
     base = result.project;
     current = structuredClone(base);
     proposal = await freshProposal();
+    evidence = (await api("project")).evidence ?? [];
     message("Saved to the local project.");
     render();
   });
@@ -774,4 +795,84 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+function boundaryStatus(id: string) {
+  const latest = evidence.find((e) => e.boundary === id);
+  if (!latest) return "not run";
+  if (latest.freshness === "stale" || diff(base, current).semanticChanged)
+    return "stale";
+  return latest.execution === "completed" ? latest.outcome : latest.execution;
+}
+function renderEvidence() {
+  const select = $("run-boundary") as HTMLSelectElement;
+  const previous = selection?.kind === "boundary" ? selection.id : select.value;
+  select.innerHTML = current.design.verification_boundaries
+    .filter((b) =>
+      current.design.verification_specs.some(
+        (s) => s.boundary === b.id && s.kind === "simulation",
+      ),
+    )
+    .map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`)
+    .join("");
+  if ([...select.options].some((o) => o.value === previous))
+    select.value = previous;
+  $("evidence").innerHTML =
+    evidence
+      .slice(0, 12)
+      .map(
+        (e) =>
+          `<details class="run-result"><summary>${esc(e.boundary)} · ${esc(e.execution === "completed" ? e.outcome : e.execution)} · ${esc(e.options.backend)}</summary><p>${esc(e.options.backend)} · ${esc(e.freshness === "stale" || diff(base, current).semanticChanged ? "stale" : e.environment === "unchecked" ? "source-current; tool environment unchecked" : "current")} · ${esc(e.started)}</p><p>${esc(e.error ?? e.observed_goals.join(", "))}</p>${e.artifacts
+            .filter((a) => /\.(log|xml|vcd|fst)$/.test(a))
+            .map(
+              (a) =>
+                `<button data-artifact="${esc(a)}" data-run="${e.id}">${esc(a)}</button>`,
+            )
+            .join("")}</details>`,
+      )
+      .join("") ||
+    '<p class="muted">No measured evidence. Formal checks remain not run.</p>';
+}
+$("run-test").onclick = () =>
+  void action(async () => {
+    if (proposal.operations.length)
+      throw new Error("Save or discard edits before verification.");
+    $("run-test").setAttribute("disabled", "");
+    $("cancel-run").removeAttribute("disabled");
+    message("Running verification… Logs and waveforms will be retained.");
+    try {
+      const result = await api("run", {
+        backend: ($("run-backend") as HTMLSelectElement).value,
+        boundary: ($("run-boundary") as HTMLSelectElement).value,
+      });
+      evidence = result.evidence;
+      message(`Verification ${result.run.execution}: ${result.run.outcome}`);
+      render();
+    } finally {
+      $("run-test").removeAttribute("disabled");
+      $("cancel-run").setAttribute("disabled", "");
+    }
+  });
+$("cancel-run").onclick = () => {
+  void api("cancel", {}).catch((e) => message(e.message));
+};
+$("evidence").onclick = async (event) => {
+  const button = (event.target as Element).closest<HTMLElement>(
+    "[data-artifact]",
+  );
+  if (!button) return;
+  try {
+    const response = await fetch(
+      `/api/artifact?run=${encodeURIComponent(button.dataset.run!)}&path=${encodeURIComponent(button.dataset.artifact!)}`,
+      { headers: { "x-rtlcanvas-token": token } },
+    );
+    if (!response.ok) throw new Error(await response.text());
+    const url = URL.createObjectURL(await response.blob()),
+      link = document.createElement("a");
+    link.href = url;
+    link.download = button.dataset.artifact!.split("/").at(-1)!;
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    message((e as Error).message);
+  }
+};
 void action(reload);

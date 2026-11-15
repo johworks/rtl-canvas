@@ -9,8 +9,16 @@ import {
   importProject,
   readProject,
 } from "./store.ts";
+import {
+  runVerification,
+  listEvidence,
+  defaultRunOptions,
+  type RunOptions,
+} from "./runs.ts";
 import { serve } from "./server.ts";
-const usage = `RTL Canvas — shared graph tools\n\n  init <directory> [--from <design.json> <view.json>]\n  inspect <directory> [--json]\n  validate <directory> [--json]\n  diff <before-directory> <after-directory> [--json]\n  propose <directory> <operations.json> <proposal.json>\n  preview <directory> <proposal.json> [--json]\n  apply <directory> <proposal.json> [--json]\n  export <directory> <new-output-directory>\n  serve <directory> [--port <port>]\n\npropose creates a revision-bound proposal. Edit its author/title/rationale before sharing.\nAll results are JSON; --json is accepted for scripts. Exit 1: validation/conflict; 2: usage/IO.\n`;
+const usage = `RTL Canvas — shared graph tools\n\n  init <directory> [--from <design.json> <view.json>]\n  inspect <directory> [--json]\n  validate <directory> [--json]\n  diff <before-directory> <after-directory> [--json]\n  propose <directory> <operations.json> <proposal.json>\n  preview <directory> <proposal.json> [--json]\n  apply <directory> <proposal.json> [--json]\n  export <directory> <new-output-directory>\n  simulate <directory> [--backend verilator|icarus] [--boundary name] [--seed N] [--period N] [--phase N] [--timeout seconds] [--fault]
+  evidence <directory> [--json]
+  serve <directory> [--port <port>]\n\npropose creates a revision-bound proposal. Edit its author/title/rationale before sharing.\nAll results are JSON; --json is accepted for scripts. Exit 1: validation/conflict; 2: usage/IO.\n`;
 const json = (x: unknown) => console.log(JSON.stringify(x, null, 2));
 try {
   const args = process.argv.slice(2).filter((a) => a !== "--json"),
@@ -56,6 +64,52 @@ try {
               revision: await revision(project),
             },
       );
+    } else if (command === "simulate") {
+      const options = { ...defaultRunOptions };
+      for (let i = 0; i < rest.length; i++) {
+        const arg = rest[i];
+        if (arg === "--fault") {
+          options.fault = true;
+          continue;
+        }
+        if (
+          ![
+            "--backend",
+            "--boundary",
+            "--seed",
+            "--period",
+            "--phase",
+            "--timeout",
+          ].includes(arg) ||
+          rest[i + 1] === undefined
+        )
+          throw new Error(usage);
+        const key = arg.slice(2);
+        const value = rest[++i];
+        if (key === "backend") options.backend = value as RunOptions["backend"];
+        else if (key === "boundary") options.boundary = value;
+        else
+          (options as unknown as Record<string, unknown>)[key] = Number(value);
+      }
+      const controller = new AbortController();
+      const cancel = () => controller.abort();
+      process.once("SIGINT", cancel);
+      process.once("SIGTERM", cancel);
+      try {
+        const result = await runVerification(
+          directory,
+          options,
+          controller.signal,
+        );
+        json(result);
+        if (result.outcome !== "pass") process.exitCode = 1;
+      } finally {
+        process.removeListener("SIGINT", cancel);
+        process.removeListener("SIGTERM", cancel);
+      }
+    } else if (command === "evidence") {
+      if (rest.length) throw new Error(usage);
+      json(await listEvidence(directory));
     } else if (command === "diff") {
       if (rest.length !== 1) throw new Error(usage);
       json(diff(await readProject(directory), await readProject(rest[0])));

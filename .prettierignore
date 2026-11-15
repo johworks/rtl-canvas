@@ -4,3 +4,5 @@ dist/
 node_modules/
 .local/
 test/browser-smoke.playwright.js
+
+test/browser-axi.playwright.js

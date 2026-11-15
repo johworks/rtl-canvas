@@ -1,0 +1,720 @@
+{
+  "format": "rtl-canvas-design",
+  "version": 1,
+  "id": "axi_memory",
+  "protocols": [
+    {
+      "id": "axi4_demo",
+      "parameters": {},
+      "role_labels": {
+        "producer": "initiator",
+        "consumer": "target"
+      },
+      "signals": [
+        {
+          "id": "awid",
+          "width": 4,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awaddr",
+          "width": 16,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awlen",
+          "width": 8,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awsize",
+          "width": 3,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awburst",
+          "width": 2,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awlock",
+          "width": 1,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awcache",
+          "width": 4,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awprot",
+          "width": 3,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awqos",
+          "width": 4,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awregion",
+          "width": 4,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awvalid",
+          "width": 1,
+          "channel": "aw",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "awready",
+          "width": 1,
+          "channel": "aw",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "wdata",
+          "width": 32,
+          "channel": "w",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "wstrb",
+          "width": 4,
+          "channel": "w",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "wlast",
+          "width": 1,
+          "channel": "w",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "wvalid",
+          "width": 1,
+          "channel": "w",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "wready",
+          "width": 1,
+          "channel": "w",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "bid",
+          "width": 4,
+          "channel": "b",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "bresp",
+          "width": 2,
+          "channel": "b",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "bvalid",
+          "width": 1,
+          "channel": "b",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "bready",
+          "width": 1,
+          "channel": "b",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arid",
+          "width": 4,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "araddr",
+          "width": 16,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arlen",
+          "width": 8,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arsize",
+          "width": 3,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arburst",
+          "width": 2,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arlock",
+          "width": 1,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arcache",
+          "width": 4,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arprot",
+          "width": 3,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arqos",
+          "width": 4,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arregion",
+          "width": 4,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arvalid",
+          "width": 1,
+          "channel": "ar",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        },
+        {
+          "id": "arready",
+          "width": 1,
+          "channel": "ar",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "rid",
+          "width": 4,
+          "channel": "r",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "rdata",
+          "width": 32,
+          "channel": "r",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "rresp",
+          "width": 2,
+          "channel": "r",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "rlast",
+          "width": 1,
+          "channel": "r",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "rvalid",
+          "width": 1,
+          "channel": "r",
+          "producer_direction": "in",
+          "consumer_direction": "out"
+        },
+        {
+          "id": "rready",
+          "width": 1,
+          "channel": "r",
+          "producer_direction": "out",
+          "consumer_direction": "in"
+        }
+      ],
+      "behavior": "Fixed 16-bit address, 32-bit data, 4-bit ID demo. Aligned 1–16 beat INCR bursts. Word strobes supported. Coordinated reset; other AXI operating profiles are unsupported.",
+      "behavioral_checks": []
+    }
+  ],
+  "clock_domains": [
+    {
+      "id": "master_clock",
+      "clock": "s_clk",
+      "edge": "rising",
+      "reset": {
+        "signal": "s_rst",
+        "polarity": "active_high",
+        "assertion": "asynchronous",
+        "deassertion": "synchronous"
+      }
+    },
+    {
+      "id": "memory_clock",
+      "clock": "m_clk",
+      "edge": "rising",
+      "reset": {
+        "signal": "m_rst",
+        "polarity": "active_high",
+        "assertion": "asynchronous",
+        "deassertion": "synchronous"
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "master_def",
+      "label": "AXI traffic generator",
+      "implementation": {
+        "status": "rtl",
+        "module": "axi_demo_master",
+        "files": [
+          "examples/axi-memory/rtl/axi_demo_master.sv"
+        ],
+        "parameters": {},
+        "port_map": {
+          "m_axi.awid": "m_axi_awid",
+          "m_axi.awaddr": "m_axi_awaddr",
+          "m_axi.awlen": "m_axi_awlen",
+          "m_axi.awsize": "m_axi_awsize",
+          "m_axi.awburst": "m_axi_awburst",
+          "m_axi.awlock": "m_axi_awlock",
+          "m_axi.awcache": "m_axi_awcache",
+          "m_axi.awprot": "m_axi_awprot",
+          "m_axi.awqos": "m_axi_awqos",
+          "m_axi.awregion": "m_axi_awregion",
+          "m_axi.awvalid": "m_axi_awvalid",
+          "m_axi.awready": "m_axi_awready",
+          "m_axi.wdata": "m_axi_wdata",
+          "m_axi.wstrb": "m_axi_wstrb",
+          "m_axi.wlast": "m_axi_wlast",
+          "m_axi.wvalid": "m_axi_wvalid",
+          "m_axi.wready": "m_axi_wready",
+          "m_axi.bid": "m_axi_bid",
+          "m_axi.bresp": "m_axi_bresp",
+          "m_axi.bvalid": "m_axi_bvalid",
+          "m_axi.bready": "m_axi_bready",
+          "m_axi.arid": "m_axi_arid",
+          "m_axi.araddr": "m_axi_araddr",
+          "m_axi.arlen": "m_axi_arlen",
+          "m_axi.arsize": "m_axi_arsize",
+          "m_axi.arburst": "m_axi_arburst",
+          "m_axi.arlock": "m_axi_arlock",
+          "m_axi.arcache": "m_axi_arcache",
+          "m_axi.arprot": "m_axi_arprot",
+          "m_axi.arqos": "m_axi_arqos",
+          "m_axi.arregion": "m_axi_arregion",
+          "m_axi.arvalid": "m_axi_arvalid",
+          "m_axi.arready": "m_axi_arready",
+          "m_axi.rid": "m_axi_rid",
+          "m_axi.rdata": "m_axi_rdata",
+          "m_axi.rresp": "m_axi_rresp",
+          "m_axi.rlast": "m_axi_rlast",
+          "m_axi.rvalid": "m_axi_rvalid",
+          "m_axi.rready": "m_axi_rready",
+          "clk": "clk",
+          "rst": "rst"
+        }
+      },
+      "interfaces": [
+        {
+          "id": "m_axi",
+          "protocol": "axi4_demo",
+          "role": "producer"
+        }
+      ]
+    },
+    {
+      "id": "cdc_def",
+      "label": "AXI CDC · 5 FIFOs",
+      "implementation": {
+        "status": "rtl",
+        "module": "axi_demo_cdc",
+        "files": [
+          "examples/axi-memory/rtl/axi_demo_cdc.sv",
+          "vendor/verilog-axis/axis_async_fifo.v"
+        ],
+        "parameters": {},
+        "port_map": {
+          "s_axi.awid": "s_axi_awid",
+          "s_axi.awaddr": "s_axi_awaddr",
+          "s_axi.awlen": "s_axi_awlen",
+          "s_axi.awsize": "s_axi_awsize",
+          "s_axi.awburst": "s_axi_awburst",
+          "s_axi.awlock": "s_axi_awlock",
+          "s_axi.awcache": "s_axi_awcache",
+          "s_axi.awprot": "s_axi_awprot",
+          "s_axi.awqos": "s_axi_awqos",
+          "s_axi.awregion": "s_axi_awregion",
+          "s_axi.awvalid": "s_axi_awvalid",
+          "s_axi.awready": "s_axi_awready",
+          "s_axi.wdata": "s_axi_wdata",
+          "s_axi.wstrb": "s_axi_wstrb",
+          "s_axi.wlast": "s_axi_wlast",
+          "s_axi.wvalid": "s_axi_wvalid",
+          "s_axi.wready": "s_axi_wready",
+          "s_axi.bid": "s_axi_bid",
+          "s_axi.bresp": "s_axi_bresp",
+          "s_axi.bvalid": "s_axi_bvalid",
+          "s_axi.bready": "s_axi_bready",
+          "s_axi.arid": "s_axi_arid",
+          "s_axi.araddr": "s_axi_araddr",
+          "s_axi.arlen": "s_axi_arlen",
+          "s_axi.arsize": "s_axi_arsize",
+          "s_axi.arburst": "s_axi_arburst",
+          "s_axi.arlock": "s_axi_arlock",
+          "s_axi.arcache": "s_axi_arcache",
+          "s_axi.arprot": "s_axi_arprot",
+          "s_axi.arqos": "s_axi_arqos",
+          "s_axi.arregion": "s_axi_arregion",
+          "s_axi.arvalid": "s_axi_arvalid",
+          "s_axi.arready": "s_axi_arready",
+          "s_axi.rid": "s_axi_rid",
+          "s_axi.rdata": "s_axi_rdata",
+          "s_axi.rresp": "s_axi_rresp",
+          "s_axi.rlast": "s_axi_rlast",
+          "s_axi.rvalid": "s_axi_rvalid",
+          "s_axi.rready": "s_axi_rready",
+          "m_axi.awid": "m_axi_awid",
+          "m_axi.awaddr": "m_axi_awaddr",
+          "m_axi.awlen": "m_axi_awlen",
+          "m_axi.awsize": "m_axi_awsize",
+          "m_axi.awburst": "m_axi_awburst",
+          "m_axi.awlock": "m_axi_awlock",
+          "m_axi.awcache": "m_axi_awcache",
+          "m_axi.awprot": "m_axi_awprot",
+          "m_axi.awqos": "m_axi_awqos",
+          "m_axi.awregion": "m_axi_awregion",
+          "m_axi.awvalid": "m_axi_awvalid",
+          "m_axi.awready": "m_axi_awready",
+          "m_axi.wdata": "m_axi_wdata",
+          "m_axi.wstrb": "m_axi_wstrb",
+          "m_axi.wlast": "m_axi_wlast",
+          "m_axi.wvalid": "m_axi_wvalid",
+          "m_axi.wready": "m_axi_wready",
+          "m_axi.bid": "m_axi_bid",
+          "m_axi.bresp": "m_axi_bresp",
+          "m_axi.bvalid": "m_axi_bvalid",
+          "m_axi.bready": "m_axi_bready",
+          "m_axi.arid": "m_axi_arid",
+          "m_axi.araddr": "m_axi_araddr",
+          "m_axi.arlen": "m_axi_arlen",
+          "m_axi.arsize": "m_axi_arsize",
+          "m_axi.arburst": "m_axi_arburst",
+          "m_axi.arlock": "m_axi_arlock",
+          "m_axi.arcache": "m_axi_arcache",
+          "m_axi.arprot": "m_axi_arprot",
+          "m_axi.arqos": "m_axi_arqos",
+          "m_axi.arregion": "m_axi_arregion",
+          "m_axi.arvalid": "m_axi_arvalid",
+          "m_axi.arready": "m_axi_arready",
+          "m_axi.rid": "m_axi_rid",
+          "m_axi.rdata": "m_axi_rdata",
+          "m_axi.rresp": "m_axi_rresp",
+          "m_axi.rlast": "m_axi_rlast",
+          "m_axi.rvalid": "m_axi_rvalid",
+          "m_axi.rready": "m_axi_rready",
+          "s_clk": "s_clk",
+          "s_rst": "s_rst",
+          "m_clk": "m_clk",
+          "m_rst": "m_rst"
+        }
+      },
+      "interfaces": [
+        {
+          "id": "s_axi",
+          "protocol": "axi4_demo",
+          "role": "consumer"
+        },
+        {
+          "id": "m_axi",
+          "protocol": "axi4_demo",
+          "role": "producer"
+        }
+      ],
+      "clock_crossings": [
+        {
+          "from": "s_axi",
+          "to": "m_axi",
+          "mechanism": "async_fifo",
+          "reset_policy": "coordinated"
+        }
+      ]
+    },
+    {
+      "id": "ram_def",
+      "label": "AXI RAM · 4 KiB",
+      "implementation": {
+        "status": "rtl",
+        "module": "axi_demo_ram",
+        "files": [
+          "examples/axi-memory/rtl/axi_demo_ram.sv"
+        ],
+        "parameters": {},
+        "port_map": {
+          "s_axi.awid": "s_axi_awid",
+          "s_axi.awaddr": "s_axi_awaddr",
+          "s_axi.awlen": "s_axi_awlen",
+          "s_axi.awsize": "s_axi_awsize",
+          "s_axi.awburst": "s_axi_awburst",
+          "s_axi.awlock": "s_axi_awlock",
+          "s_axi.awcache": "s_axi_awcache",
+          "s_axi.awprot": "s_axi_awprot",
+          "s_axi.awqos": "s_axi_awqos",
+          "s_axi.awregion": "s_axi_awregion",
+          "s_axi.awvalid": "s_axi_awvalid",
+          "s_axi.awready": "s_axi_awready",
+          "s_axi.wdata": "s_axi_wdata",
+          "s_axi.wstrb": "s_axi_wstrb",
+          "s_axi.wlast": "s_axi_wlast",
+          "s_axi.wvalid": "s_axi_wvalid",
+          "s_axi.wready": "s_axi_wready",
+          "s_axi.bid": "s_axi_bid",
+          "s_axi.bresp": "s_axi_bresp",
+          "s_axi.bvalid": "s_axi_bvalid",
+          "s_axi.bready": "s_axi_bready",
+          "s_axi.arid": "s_axi_arid",
+          "s_axi.araddr": "s_axi_araddr",
+          "s_axi.arlen": "s_axi_arlen",
+          "s_axi.arsize": "s_axi_arsize",
+          "s_axi.arburst": "s_axi_arburst",
+          "s_axi.arlock": "s_axi_arlock",
+          "s_axi.arcache": "s_axi_arcache",
+          "s_axi.arprot": "s_axi_arprot",
+          "s_axi.arqos": "s_axi_arqos",
+          "s_axi.arregion": "s_axi_arregion",
+          "s_axi.arvalid": "s_axi_arvalid",
+          "s_axi.arready": "s_axi_arready",
+          "s_axi.rid": "s_axi_rid",
+          "s_axi.rdata": "s_axi_rdata",
+          "s_axi.rresp": "s_axi_rresp",
+          "s_axi.rlast": "s_axi_rlast",
+          "s_axi.rvalid": "s_axi_rvalid",
+          "s_axi.rready": "s_axi_rready",
+          "clk": "clk",
+          "rst": "rst"
+        }
+      },
+      "interfaces": [
+        {
+          "id": "s_axi",
+          "protocol": "axi4_demo",
+          "role": "consumer"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "master",
+      "component": "master_def",
+      "clock_domain": "master_clock",
+      "interface_parameters": {
+        "m_axi": {}
+      }
+    },
+    {
+      "id": "cdc",
+      "component": "cdc_def",
+      "clock_domain": "master_clock",
+      "interface_domains": {
+        "s_axi": "master_clock",
+        "m_axi": "memory_clock"
+      },
+      "interface_parameters": {
+        "s_axi": {},
+        "m_axi": {}
+      }
+    },
+    {
+      "id": "memory",
+      "component": "ram_def",
+      "clock_domain": "memory_clock",
+      "interface_parameters": {
+        "s_axi": {}
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "master_to_cdc",
+      "from": {
+        "instance": "master",
+        "interface": "m_axi"
+      },
+      "to": {
+        "instance": "cdc",
+        "interface": "s_axi"
+      }
+    },
+    {
+      "id": "cdc_to_memory",
+      "from": {
+        "instance": "cdc",
+        "interface": "m_axi"
+      },
+      "to": {
+        "instance": "memory",
+        "interface": "s_axi"
+      }
+    }
+  ],
+  "verification_boundaries": [
+    {
+      "id": "ram_unit",
+      "label": "RAM unit test",
+      "members": [
+        "memory"
+      ],
+      "include_descendants": true
+    },
+    {
+      "id": "master_unit",
+      "label": "Master unit test",
+      "members": [
+        "master"
+      ],
+      "include_descendants": true
+    },
+    {
+      "id": "cdc_transport",
+      "label": "CDC transport test",
+      "members": [
+        "cdc"
+      ],
+      "include_descendants": true
+    },
+    {
+      "id": "memory_system",
+      "label": "End-to-end memory test",
+      "members": [
+        "master",
+        "cdc",
+        "memory"
+      ],
+      "include_descendants": true
+    },
+    {
+      "id": "fifo_formal",
+      "label": "FIFO formal · planned",
+      "members": [
+        "cdc"
+      ],
+      "include_descendants": true
+    }
+  ],
+  "verification_specs": [
+    {
+      "id": "ram_unit_check",
+      "boundary": "ram_unit",
+      "kind": "simulation",
+      "status": "bound",
+      "harness": "examples/axi-memory/tests/test_axi_demo.py",
+      "intent": "Independent AXI master checks bursts, strobes, independent AW/W arrival, errors and backpressure.",
+      "assumptions": [
+        "Coordinated reset of both domains.",
+        "Clocks keep running; stalled channels eventually resume."
+      ]
+    },
+    {
+      "id": "master_unit_check",
+      "boundary": "master_unit",
+      "kind": "simulation",
+      "status": "bound",
+      "harness": "examples/axi-memory/tests/test_axi_demo.py",
+      "intent": "Independent AXI RAM checks the RTL generator and response handling.",
+      "assumptions": [
+        "Coordinated reset of both domains.",
+        "Clocks keep running; stalled channels eventually resume."
+      ]
+    },
+    {
+      "id": "cdc_transport_check",
+      "boundary": "cdc_transport",
+      "kind": "simulation",
+      "status": "bound",
+      "harness": "examples/axi-memory/tests/test_axi_demo.py",
+      "intent": "Independent AXI master and RAM check all five CDC channels across clock ratios and reset.",
+      "assumptions": [
+        "Coordinated reset of both domains.",
+        "Clocks keep running; stalled channels eventually resume."
+      ]
+    },
+    {
+      "id": "memory_system_check",
+      "boundary": "memory_system",
+      "kind": "simulation",
+      "status": "bound",
+      "harness": "examples/axi-memory/tests/test_axi_demo.py",
+      "intent": "RTL master, CDC and RAM execute read-after-write bursts with backpressure and fault detection.",
+      "assumptions": [
+        "Coordinated reset of both domains.",
+        "Clocks keep running; stalled channels eventually resume."
+      ]
+    },
+    {
+      "id": "fifo_formal_check",
+      "boundary": "fifo_formal",
+      "kind": "formal",
+      "status": "planned",
+      "harness": null,
+      "intent": "Future FIFO proof; no formal backend is connected.",
+      "assumptions": [
+        "Coordinated reset of both domains.",
+        "Clocks keep running; stalled channels eventually resume."
+      ]
+    }
+  ]
+}
