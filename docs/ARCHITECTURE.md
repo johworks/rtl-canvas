@@ -2,6 +2,8 @@
 
 This document describes the intended architecture. The first shared-model/editor slice is implemented; see [usage](USAGE.md) for actual v0 support and [status](STATUS.md) for validation. The fixed AXI demo now has RTL bindings, simulation execution and evidence; broader elaboration, formal and IP-XACT exchange below remain proposals.
 
+The [product direction](PRODUCT.md) and [editor experience](EXPERIENCE.md) define the next priority: collaborative authoring from incomplete intent, with CLI agents and GUI review. Task records, unresolved requirements, graph/source transactions and candidate execution described there are proposed extensions. They require explicit schemas and migrations; the current v1 format does not already support them. Tasks/proposals are workflow records that refer to design/source identities, not verification evidence or a second copy of the design.
+
 ## Shared model and operations
 
 ```mermaid
@@ -61,7 +63,7 @@ Proposed lifecycle: `probe -> plan -> execute -> collect -> normalize`. Planning
 
 A result envelope records schema version, run ID, target IDs, input fingerprint, backend/version, timestamps, execution status, typed findings, and artifact references. Execution status includes queued/running/completed/error/timeout/cancelled/unsupported. Finding outcomes depend on kind: simulation pass/fail, bounded pass/counterexample/unknown, proof proven/counterexample/unknown, and cover reached/not-reached-within-bound/unknown. Preserve original backend status and diagnostics.
 
-The first simulation and formal adapters should run on one tiny real example. A second simulator then tests whether the abstraction actually permits substitution. A second formal backend is a later integration milestone; fake adapters validate orchestration only and cannot demonstrate real tool compatibility.
+The fixed AXI example already runs on two actual simulators. Generalize execution through a second, user-authored supported design and an inspectable run plan. Formal integration follows the authoring/review loop in the reordered roadmap. A second formal backend is a later integration milestone; fake adapters validate orchestration only and cannot demonstrate real tool compatibility.
 
 ## IP-XACT boundary
 

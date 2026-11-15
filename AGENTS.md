@@ -1,6 +1,8 @@
 # Working on RTL Canvas
 
-Read README.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, and docs/STATUS.md before implementation. Keep STATUS.md current with what actually works, validation, and the next actionable task.
+Read README.md, docs/PRODUCT.md, docs/EXPERIENCE.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, and docs/STATUS.md before implementation. Keep STATUS.md current with what actually works, validation, and the next actionable task.
+
+The current priority is collaborative authoring from a blank project: clear creation/inspection, iterative interface and boundary refinement, CLI agents with GUI proposal review, then user-authored execution. Follow the reordered roadmap rather than advancing directly to another verification backend. Proposed wireframes and workflows are targets, not shipped capabilities.
 
 The current format is a proposal. Record substantive changes to it and add migrations once persisted formats become supported. Keep semantic design, visual layout, and run artifacts separate. Preserve stable IDs across edits and renames.
 

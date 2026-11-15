@@ -192,8 +192,16 @@ function draw() {
             (i) => position(current, i.id).y + dimensions(current, i).h,
           ),
         ) + pad;
-    const color = formal ? "#8b85b6" : "#b28b52";
-    content += `<g data-scope="${esc(id)}"><rect class="scope" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="12" fill="${color}" fill-opacity="${selection?.id === id ? ".10" : ".035"}" stroke="${color}"/><text class="scope-label" x="${left + 12}" y="${top + 17}" fill="${color}">${esc(b.label)} · ${esc(boundaryStatus(b.id).toUpperCase())}</text></g>`;
+    const status = boundaryStatus(id);
+    const selected = selection?.kind === "boundary" && selection.id === id;
+    const kinds = [
+      ...new Set(
+        current.design.verification_specs
+          .filter((s) => s.boundary === id)
+          .map((s) => s.kind),
+      ),
+    ].join(" + ");
+    content += `<g class="scope-status ${selected ? "selected" : ""}" data-scope="${esc(id)}" data-status="${esc(status)}"><rect class="scope" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="12" fill="currentColor" fill-opacity="${selected ? ".10" : ".035"}" stroke="currentColor"/><text class="scope-label" x="${left + 12}" y="${top + 17}" fill="currentColor">${esc(b.label)} · ${esc(kinds.toUpperCase())} · ${esc(status.toUpperCase())}</text></g>`;
   }
   for (const c of base.design.connections)
     if (

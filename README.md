@@ -30,7 +30,8 @@ Simulation evidence is recorded per verification boundary, with logs/waveforms a
 
 ## Start here
 
-- [Product scope and workflows](docs/PRODUCT.md)
+- [Product direction and collaborative workflow](docs/PRODUCT.md)
+- [Proposed editor experience and workspace diagram](docs/EXPERIENCE.md)
 - [Architecture proposal](docs/ARCHITECTURE.md)
 - [Initial decisions](docs/decisions/0001-project-foundations.md)
 - [Milestones and acceptance criteria](docs/ROADMAP.md)
@@ -42,7 +43,7 @@ Simulation evidence is recorded per verification boundary, with logs/waveforms a
 
 Create a stream pipeline with the CLI, edit blocks and connections in the GUI, inspect overlapping unit-test and formal boundaries, and save/reload through an atomic local project store. Agent proposals use the same revision-checked operations. Layout changes leave the design hash unchanged. The stream fixture has no RTL harness; its evidence remains **not run**. The AXI fixture can produce measured simulation results.
 
-Later slices add general RTL elaboration, formal execution, IP-XACT exchange, and reviewable agent implementation proposals.
+The next cycle makes creation and editing usable from an empty project: a clearer workspace, draft blocks and interfaces, explicit boundaries, and CLI-agent proposals reviewed in the GUI. User-authored RTL execution, formal tooling and IP-XACT follow that workflow. See the reordered [roadmap](docs/ROADMAP.md) for slices and acceptance criteria.
 
 ## Design principles
 

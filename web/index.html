@@ -39,11 +39,15 @@
           <button id="new-boundary" class="wide">+ Create boundary</button>
         </section>
         <section class="legend">
-          <div><i class="dot simulation"></i> Simulation boundary</div>
-          <div><i class="dot formal"></i> Formal boundary</div>
+          <div><i class="dot status-pass"></i> Pass</div>
+          <div><i class="dot status-fail"></i> Fail / execution error</div>
+          <div><i class="dot status-stale"></i> Stale result</div>
+          <div>
+            <i class="dot status-idle"></i> Not run / no conclusive result
+          </div>
           <p>
-            Simulation evidence appears per boundary. Formal checks remain
-            <b>not run</b>.
+            Outline color shows the latest result; labels identify simulation
+            and formal scopes. Formal checks remain <b>not run</b>.
           </p>
         </section>
       </aside>

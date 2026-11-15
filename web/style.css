@@ -1,4 +1,9 @@
 :root {
+  --status-pass: #21744b;
+  --status-fail: #a3394c;
+  --status-stale: #976719;
+  --status-idle: #64748b;
+  --status-running: #2563a6;
   font-family:
     Inter,
     ui-sans-serif,
@@ -202,11 +207,17 @@ h3 {
   border-radius: 50%;
   margin-right: 7px;
 }
-.simulation {
-  background: #b6863b;
+.status-pass {
+  background: var(--status-pass);
 }
-.formal {
-  background: #7c77bb;
+.status-fail {
+  background: var(--status-fail);
+}
+.status-stale {
+  background: var(--status-stale);
+}
+.status-idle {
+  background: var(--status-idle);
 }
 .legend {
   font-size: 11px;
@@ -334,7 +345,30 @@ h3 {
 }
 .scope {
   stroke-dasharray: 7 5;
-  stroke-width: 1.3;
+  stroke-width: 1.8;
+}
+.scope-status {
+  color: var(--status-idle);
+}
+.scope-status[data-status="pass"] {
+  color: var(--status-pass);
+}
+.scope-status[data-status="fail"],
+.scope-status[data-status="error"] {
+  color: var(--status-fail);
+}
+.scope-status[data-status="stale"] {
+  color: var(--status-stale);
+}
+.scope-status[data-status="running"] {
+  color: var(--status-running);
+}
+.scope-status[data-status="pass"] .scope,
+.scope-status[data-status="fail"] .scope {
+  stroke-dasharray: none;
+}
+.scope-status.selected .scope {
+  stroke-width: 3;
 }
 .scope-label {
   font-size: 10px;
@@ -578,16 +612,16 @@ code {
 }
 .result-pass {
   background: #e3f4ec;
-  color: #21744b;
+  color: var(--status-pass);
 }
 .result-fail,
 .result-error {
   background: #fbe8eb;
-  color: #a3394c;
+  color: var(--status-fail);
 }
 .result-stale {
   background: #fff1d8;
-  color: #976719;
+  color: var(--status-stale);
 }
 @media (min-width: 801px) {
   aside.right {

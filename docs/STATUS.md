@@ -31,10 +31,15 @@ Read [usage](USAGE.md), the [AXI guide](../examples/axi-memory/README.md), and [
 - A real Verilator run with a one-second limit returned timeout/unknown and retained its log. All four boundaries' passing evidence was checked against current source and tool identities on both backends.
 - The simulation shell was exercised on x86_64 Linux with Verilator 5.052, Icarus 13.0, Python 3.12, cocotb 2.1.0 and cocotbext-axi 0.1.28. macOS simulation is unvalidated. A documented local nixpkgs override repairs cocotb package metadata/runtime dependencies.
 - CI checks generated schemas/fixtures, typecheck, build and Node tests. EDA regression and browser smoke are local checks, not CI jobs. `.local/` evidence and logs are ignored Git state.
+- Product-direction/outline update: typecheck and build pass; browser checks confirmed green solid pass, selection retaining result color, amber dashed semantic preview, discard restoring green, red solid real historical failure and neutral dashed unrun formal. The history selection used a browser-only response fixture backed by an actual recorded failing run; no evidence or project files were changed. The proposed workspace SVG was rendered and visually inspected. No EDA rerun was needed for this UI/documentation change.
 
 ## Next session
 
-M3: add FIFO-level formal properties and a first formal adapter, with explicit clock/reset/fairness assumptions. Preserve the difference between bounded safety, proof, counterexample, unknown and cover reachability. Do not infer whole-bridge correctness from FIFO properties.
+The user reviewed the demo and prioritized usability and collaborative authoring. CLI agents with GUI review are confirmed; in-app chat is not required for the first useful release. Read the rewritten [PRODUCT](PRODUCT.md), new [EXPERIENCE](EXPERIENCE.md) and its workspace diagram, and reordered [ROADMAP](ROADMAP.md). These are target specifications; the full editor redesign is not implemented.
+
+Start **M3.1: workspace organization**. Make the inspector contextual and move run history/proposal review/diagnostics into an on-demand drawer without losing selection or edits. Follow with **M3.2: blank-project creation**, then draft contracts/boundaries, CLI task/proposal iteration and supported user-authored execution. Formal integration is now M7 rather than the immediate next milestone.
+
+The immediate color fix is implemented: boundary outlines and labels follow latest result status (green pass, red fail/error, amber stale, neutral inconclusive/unrun); labels retain verification kind, and selection increases stroke weight. Pass/fail use solid outlines; stale/unrun/error use dashed outlines. Run history still occupies the sidebar until M3.1. The current latest-run summary remains a limitation; explicit configuration overlays are planned in M6.4.
 
 Other concrete follow-ups: expose bridge internals, general RTL elaboration/reconciliation, interface/IP-XACT exchange, richer source-and-graph agent proposals, and recovery for abandoned runs. The current runner has no cache or automatic garbage collection; hard-killed processes can leave historical running records. The canvas remains flat. Labels conservatively invalidate evidence. A viewer without simulation tools labels source-current evidence as tool-environment unchecked.
 
