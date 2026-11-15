@@ -24,6 +24,7 @@ Open the exact local URL printed by the server. Node 24+ also works without Nix.
 - [Initial decisions](docs/decisions/0001-project-foundations.md)
 - [Milestones and acceptance criteria](docs/ROADMAP.md)
 - [Example stream pipeline](examples/stream-pipeline/README.md)
+- [Next demo: AXI master, CDC bridge, and memory](examples/axi-memory/README.md)
 - [Session handoff](docs/STATUS.md)
 
 ## Current slice

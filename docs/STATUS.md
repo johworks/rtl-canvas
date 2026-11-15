@@ -36,7 +36,9 @@ A packaging issue with external CommonJS validator helpers was found by testing 
 
 ## Next session
 
-Try the prototype on a small real subsystem before expanding the UI. M2 is next: bind real RTL and a harness, define backend capabilities/run manifests, integrate one simulator, then run the same test contract with a second simulator. Keep tool-specific code out of the shared graph core. Preserve distinct evidence types when formal support follows.
+The user selected AXI master → buffered CDC bridge → AXI RAM as the next demo. The agreed direction and proposed operating profile are recorded in [examples/axi-memory/README.md](../examples/axi-memory/README.md). This is specification only; the runnable example remains the stream pipeline.
+
+Start M2 with per-interface clock/reset bindings and a native AXI profile. Preserve domain checks on ordinary connections. Then add real RTL bindings, RAM/master tests, CDC transport, backend run manifests, and a second simulator for the same test contract. Formal FIFO properties follow separately. Keep tool-specific code out of the shared graph core.
 
 Potential usability follow-ups: richer component/interface authoring, hierarchical presentation, layout-aware routing, keyboard editing beyond selection, proposal rebasing/undo, and snapshot garbage collection. Current immutable snapshots accumulate intentionally; never edit their contents directly.
 

@@ -21,11 +21,13 @@ Implemented and locally verified on 2026-11-14. See [usage](USAGE.md) for comman
 
 Acceptance: create the example through CLI, open it in GUI, edit one connection and move one block, save/reload, and inspect the change through CLI. A layout-only change produces no semantic diff. Invalid edits are reported consistently in both clients. A stale proposal is rejected. All verification badges still say not run. No EDA tools are required.
 
-## M2 — Bind RTL and run simulation
+## M2 — AXI master → CDC bridge → AXI memory
 
-1. Bind one real stream pipeline and harness to the graph. Record module/instance/source/port mappings and elaboration parameters.
+The user-selected demo is an AXI master, buffered clock-domain crossing, and AXI RAM. See the [demo specification](../examples/axi-memory/README.md) for the initial burst profile, verification boundaries, and staged acceptance criteria. The stream example remains a small core regression fixture.
+
+1. Extend interface clock/reset bindings and add a native AXI profile so the CDC bridge can be represented without bypassing domain validation. Add a loadable AXI demo fixture, then bind its real modules and harnesses to source/port mappings and elaboration parameters.
 2. Define capability discovery, immutable run manifests, cancellation/timeouts, artifact retention, and typed result envelopes.
-3. Implement one simulator adapter and a real test for transfer and backpressure. Candidate tools already appear in the sibling sv-tooling-lab workspace; reuse no files or dependencies implicitly.
+3. Implement one simulator adapter and real AXI RAM/master tests, then CDC transport and end-to-end memory tests. Cover burst transfers, independent channel backpressure, clock ratios, strobes, and coordinated reset. Candidate tools already appear in the sibling sv-tooling-lab workspace; reuse no files or dependencies implicitly.
 4. Implement a second simulator adapter for the same supported test contract. Explain differences in supported constructs and metrics.
 5. Overlay real results and artifacts; invalidate them when RTL, parameters, harness, or assumptions change.
 
@@ -33,7 +35,7 @@ Acceptance: the same design and verification boundary run against two simulator 
 
 ## M3 — Formal evidence
 
-1. Add a real formal harness for the small example and a first adapter (SBY is a candidate).
+1. Add a formal harness for the demo's reusable asynchronous FIFO and a first adapter (SBY is a candidate). Make clock/reset and fairness assumptions explicit; FIFO results do not imply whole-system correctness.
 2. Display individual assertions, assumptions, cover goals, depth, engine settings, and traces.
 3. Preserve distinctions among bounded pass, proof, counterexample, unknown, cover reached, and not reached within bound.
 4. Add adapter conformance fixtures and a backend-neutral capability contract. Evaluate a second actual formal tool separately.
@@ -43,7 +45,7 @@ Acceptance: demonstrate a proven property, a failing property with counterexampl
 ## M4 — Interface library and IP-XACT exchange
 
 1. Implement a documented import/export subset with selected schema versions.
-2. Add a custom interface, an AXI4-Stream profile, then AXI4-Lite/AXI4 as justified by real projects.
+2. Build on M2's native AXI4 demo profile; add IP-XACT exchange fixtures for it, a custom interface, and AXI4-Stream/AXI4-Lite profiles as justified by real projects.
 3. Validate roles, widths, optional signals, clock/reset associations, and port maps.
 4. Retain original metadata and report unsupported extensions or lossy export.
 
