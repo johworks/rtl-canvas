@@ -43,7 +43,7 @@ Simulation evidence is recorded per verification boundary, with logs/waveforms a
 
 Create a stream pipeline with the CLI, edit blocks and connections in the GUI, inspect overlapping unit-test and formal boundaries, and save/reload through an atomic local project store. Agent proposals use the same revision-checked operations. Layout changes leave the design hash unchanged. The stream fixture has no RTL harness; its evidence remains **not run**. The AXI fixture can produce measured simulation results.
 
-The next cycle makes creation and editing usable from an empty project: a clearer workspace, draft blocks and interfaces, explicit boundaries, and CLI-agent proposals reviewed in the GUI. User-authored RTL execution, formal tooling and IP-XACT follow that workflow. See the reordered [roadmap](docs/ROADMAP.md) for slices and acceptance criteria.
+The editor now has a Design/Library/Checks navigator, contextual inspector, and an on-demand drawer for runs, proposal review and diagnostics. Next comes creation from an empty project, draft blocks and interfaces, explicit boundaries, and CLI-agent proposals reviewed in the GUI. User-authored RTL execution, formal tooling and IP-XACT follow that workflow. See the reordered [roadmap](docs/ROADMAP.md) for slices and acceptance criteria.
 
 ## Design principles
 

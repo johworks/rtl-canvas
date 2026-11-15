@@ -10,14 +10,17 @@ async (page) => {
     (await page.locator(".node:not(.ghost)").count()) === 3,
     "Expected 3 initial blocks",
   );
+  await page.locator('[data-nav="checks"]').click();
   await page.locator('[data-boundary="fifo_unit"]').click();
   check(
     (await page.locator("#inspector").innerText()).includes("source_to_fifo"),
     "Unit boundary must show crossing connections",
   );
+  await page.locator('[data-nav="library"]').click();
   await page.locator('[data-add="sink_def"]').click();
   await page.waitForSelector('[data-node="sink_1"]');
   // A second connection to an occupied interface must be rejected by shared validation.
+  await page.locator("#connect-toggle").click();
   await page.locator("#from").selectOption("fifo.out");
   await page.locator("#to").selectOption("sink_1.in");
   await page.locator("#connect-form button").click();
@@ -30,6 +33,7 @@ async (page) => {
     (await page.locator(".edge:not(.removed)").count()) === 2,
     "Rejected edit must not mutate graph",
   );
+  await page.locator("#connect-close").click();
   const point = await page
     .locator('[data-edge="fifo_to_sink"]')
     .evaluate((path) => {

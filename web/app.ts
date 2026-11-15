@@ -36,6 +36,17 @@ window.addEventListener("hashchange", () => {
 $("brand").onclick = (e) => e.preventDefault();
 import type { EvidenceView } from "../src/runs.ts";
 let evidence: EvidenceView[] = [];
+let runningBoundary: string | null = null;
+let drawer: "runs" | "review" | "diagnostics" | null = null;
+let inspectorSignature = "";
+let inspectorSelection = "";
+const formDrafts = new Map<
+  string,
+  {
+    signature: string;
+    values: { name: string; value: string; checked: boolean }[];
+  }
+>();
 let base: Project, current: Project, proposal: Proposal;
 let selection: {
   kind: "instance" | "connection" | "boundary";
@@ -83,6 +94,8 @@ async function reload() {
   base = result.project;
   current = structuredClone(base);
   proposal = await freshProposal();
+  formDrafts.clear();
+  inspectorSignature = "";
   selection = null;
   message();
   render();
@@ -260,10 +273,18 @@ function fit() {
   draw();
 }
 function render() {
+  const focused = document.activeElement as HTMLElement | null;
+  const focusAttribute = ["data-select-id", "data-boundary", "data-add"].find(
+    (a) => focused?.hasAttribute(a),
+  );
+  const focusValue = focusAttribute
+    ? focused!.getAttribute(focusAttribute)
+    : null;
   $("project-name").textContent = current.design.id.replaceAll("_", " ");
   $("view-name").textContent = current.view.id;
   $("counts").textContent =
     `${current.design.instances.length} blocks · ${current.design.connections.length} connections`;
+  renderNavigator();
   $("library").innerHTML = current.design.components
     .map(
       (c) =>
@@ -307,7 +328,9 @@ function render() {
     !changes.viewChanged
       ? '<span class="change">No net changes</span>'
       : "");
+  $("review-count").textContent = String(proposal.operations.length);
   const diagnostics = validate(current);
+  $("diagnostics-count").textContent = String(diagnostics.length);
   $("diagnostics").innerHTML = diagnostics.length
     ? diagnostics
         .map(
@@ -320,6 +343,7 @@ function render() {
     ["from", "producer"],
     ["to", "consumer"],
   ]) {
+    const previous = $<HTMLSelectElement>(select).value;
     $(select).innerHTML =
       '<option value="">Choose an interface…</option>' +
       current.design.instances
@@ -332,15 +356,62 @@ function render() {
             ),
         )
         .join("");
+    if (
+      [...$<HTMLSelectElement>(select).options].some(
+        (o) => o.value === previous,
+      )
+    )
+      $<HTMLSelectElement>(select).value = previous;
   }
   inspector();
   renderEvidence();
+  renderBoundarySummary();
   draw();
+  if (focusAttribute && focusValue && document.activeElement === document.body)
+    document
+      .querySelector<HTMLElement>(
+        `[${focusAttribute}="${CSS.escape(focusValue)}"]`,
+      )
+      ?.focus();
 }
 function inspector() {
+  const key = selection ? selection.kind + ":" + selection.id : "overview";
+  const signature = JSON.stringify([selection, current]);
+  if (signature === inspectorSignature) return;
+  if (inspectorSignature) {
+    formDrafts.set(inspectorSelection, {
+      signature: inspectorSignature,
+      values: [
+        ...$("inspector").querySelectorAll<HTMLInputElement>("form [name]"),
+      ].map((el) => ({ name: el.name, value: el.value, checked: el.checked })),
+    });
+  }
+  inspectorSignature = signature;
+  inspectorSelection = key;
+  $("inspector-kind").textContent = selection
+    ? "INSPECTOR · " +
+      (selection.kind === "instance" ? "BLOCK" : selection.kind.toUpperCase())
+    : "INSPECTOR";
+  $("clear-selection").toggleAttribute("disabled", !selection);
+  buildInspector();
+  const draft = formDrafts.get(key);
+  if (draft?.signature === signature) {
+    const fields = [
+      ...$("inspector").querySelectorAll<HTMLInputElement>("form [name]"),
+    ];
+    draft.values.forEach((value, index) => {
+      const field = fields[index];
+      if (field?.name === value.name) {
+        field.value = value.value;
+        if (field.type === "checkbox") field.checked = value.checked;
+      }
+    });
+  }
+}
+function buildInspector() {
   if (!selection) {
     $("inspector").innerHTML =
-      '<h2>Design overview</h2><p class="empty">Select a block, connection, or verification scope to inspect it.<br><br>Add blocks from the library, then connect their interfaces below.</p>';
+      '<h2>Design overview</h2><p class="empty">Select a block, connection, or boundary in the navigator or canvas.<br><br>Use the Library to add an existing component and Connect to wire interfaces. Runs, proposal review, and diagnostics are in the activity drawer.</p>';
     return;
   }
   if (selection.kind === "instance") {
@@ -466,7 +537,7 @@ function inspector() {
           .filter((s) => s.boundary === b.id)
           .map(
             (s) =>
-              `<div class="interface"><strong>${esc(s.kind)} <span class="tag">${esc(boundaryStatus(s.boundary))}</span></strong><p>${esc(s.intent)}</p><p>${s.kind === "formal" ? "Formal harness not implemented" : "Simulation harness is resolved by the backend adapter"}</p><p>Assumptions: ${esc(s.assumptions?.join("; ") || "not specified")}</p></div>`,
+              `<div class="interface"><strong>${esc(s.kind)} <span class="tag" data-spec-result="${s.kind === "simulation" ? esc(s.boundary) : ""}">${s.kind === "formal" ? "not run" : esc(boundaryStatus(s.boundary))}</span></strong><p>${esc(s.intent)}</p><p>${s.kind === "formal" ? "Formal harness not implemented" : "Simulation harness is resolved by the backend adapter"}</p><p>Assumptions: ${esc(s.assumptions?.join("; ") || "not specified")}</p></div>`,
           )
           .join("") || '<p class="muted">No checks defined.</p>'
       }`;
@@ -557,6 +628,7 @@ $("library").onclick = (e) => {
       },
     );
     selection = { kind: "instance", id: instance };
+    showSelection();
     render();
     fit();
   });
@@ -566,6 +638,7 @@ $("boundaries").onclick = (e) => {
     ?.dataset.boundary;
   if (id) {
     selection = { kind: "boundary", id };
+    showSelection();
     render();
   }
 };
@@ -589,6 +662,7 @@ $("new-boundary").onclick = () =>
       { op: "show-boundaries", ids: [...current.view.visible_boundaries, id] },
     );
     selection = { kind: "boundary", id };
+    showSelection();
     render();
   });
 $("connect-form").onsubmit = (e) => {
@@ -628,6 +702,8 @@ $("discard").onclick = () =>
   void action(async () => {
     current = structuredClone(base);
     proposal = await freshProposal();
+    formDrafts.clear();
+    inspectorSignature = "";
     message();
     render();
   });
@@ -658,6 +734,7 @@ $("proposal-file").onchange = (e) =>
     await api("preview", candidate);
     proposal = candidate;
     current = next;
+    setDrawer("review");
     message("Proposal preview loaded. Review the changes, then save to apply.");
     render();
   });
@@ -710,6 +787,7 @@ let drag: {
 } | null = null;
 svg.addEventListener("pointerdown", (e) => {
   if (e.button !== 0 || busy) return;
+  showSelection();
   const target = e.target as Element,
     nodeEl = target.closest("[data-node]"),
     edgeEl = target.closest("[data-edge]");
@@ -804,6 +882,7 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 function boundaryStatus(id: string) {
+  if (runningBoundary === id) return "running";
   const latest = evidence.find((e) => e.boundary === id);
   if (!latest) return "not run";
   if (latest.freshness === "stale" || diff(base, current).semanticChanged)
@@ -811,54 +890,153 @@ function boundaryStatus(id: string) {
   return latest.execution === "completed" ? latest.outcome : latest.execution;
 }
 function renderEvidence() {
-  const select = $("run-boundary") as HTMLSelectElement;
-  const previous = selection?.kind === "boundary" ? selection.id : select.value;
-  select.innerHTML = current.design.verification_boundaries
-    .filter((b) =>
-      current.design.verification_specs.some(
-        (s) => s.boundary === b.id && s.kind === "simulation",
-      ),
-    )
-    .map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`)
-    .join("");
+  const select = $<HTMLSelectElement>("run-boundary");
+  const previous = select.value;
+  select.innerHTML =
+    '<option value="">Choose a simulation boundary…</option>' +
+    current.design.verification_boundaries
+      .filter((b) =>
+        current.design.verification_specs.some(
+          (s) => s.boundary === b.id && s.kind === "simulation",
+        ),
+      )
+      .map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`)
+      .join("");
   if ([...select.options].some((o) => o.value === previous))
     select.value = previous;
+  const filter = $<HTMLSelectElement>("history-filter");
+  const previousFilter = filter.value;
+  // Include historical scopes even if they were removed from the current design.
+  const scopeNames = new Map(
+    current.design.verification_boundaries.map((b) => [b.id, b.label]),
+  );
+  for (const e of evidence)
+    if (!scopeNames.has(e.boundary))
+      scopeNames.set(e.boundary, e.boundary + " (historical)");
+  filter.innerHTML =
+    '<option value="">All boundaries</option>' +
+    [...scopeNames]
+      .map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`)
+      .join("");
+  if (scopeNames.has(previousFilter)) filter.value = previousFilter;
+  renderRunControls();
+  renderHistory();
+  $("runs-count").textContent = runningBoundary
+    ? "Running"
+    : String(evidence.length);
+  $("activity-status").textContent = runningBoundary
+    ? "Running · " + runningBoundary
+    : proposal.operations.length
+      ? "Pending changes · review before saving"
+      : "No active run";
+}
+function renderRunControls() {
+  const boundary = $<HTMLSelectElement>("run-boundary").value;
+  const bound = current.design.verification_specs.some(
+    (s) =>
+      s.boundary === boundary &&
+      s.kind === "simulation" &&
+      s.status === "bound",
+  );
+  $("run-test").toggleAttribute("disabled", !!runningBoundary || !bound);
+  $("run-boundary").toggleAttribute("disabled", !!runningBoundary);
+  $("run-backend").toggleAttribute("disabled", !!runningBoundary);
+  $("cancel-run").toggleAttribute("disabled", !runningBoundary);
+  $("run-help").textContent = runningBoundary
+    ? "Running " +
+      runningBoundary +
+      ". Closing this drawer does not cancel the run."
+    : bound
+      ? "Runs use the saved design and require the simulation shell."
+      : "This scope has no bound simulation harness. Formal execution is not implemented.";
+}
+function freshnessText(e: EvidenceView) {
+  return e.freshness === "stale" || diff(base, current).semanticChanged
+    ? "stale"
+    : e.environment === "unchecked"
+      ? "source-current; tool environment unchecked"
+      : "current";
+}
+function renderHistory() {
+  const filter = $<HTMLSelectElement>("history-filter").value;
+  const open = new Set(
+    [
+      ...$("evidence").querySelectorAll<HTMLDetailsElement>("details[open]"),
+    ].map((el) => el.dataset.run),
+  );
   $("evidence").innerHTML =
     evidence
-      .slice(0, 12)
-      .map(
-        (e) =>
-          `<details class="run-result"><summary>${esc(e.boundary)} · ${esc(e.execution === "completed" ? e.outcome : e.execution)} · ${esc(e.options.backend)}</summary><p>${esc(e.options.backend)} · ${esc(e.freshness === "stale" || diff(base, current).semanticChanged ? "stale" : e.environment === "unchecked" ? "source-current; tool environment unchecked" : "current")} · ${esc(e.started)}</p><p>${esc(e.error ?? e.observed_goals.join(", "))}</p>${e.artifacts
-            .filter((a) => /\.(log|xml|vcd|fst)$/.test(a))
-            .map(
-              (a) =>
-                `<button data-artifact="${esc(a)}" data-run="${e.id}">${esc(a)}</button>`,
-            )
-            .join("")}</details>`,
-      )
+      .filter((e) => !filter || e.boundary === filter)
+      .map((e) => {
+        const status = e.execution === "completed" ? e.outcome : e.execution;
+        return `<details class="run-result" data-run="${esc(e.id)}" ${open.has(e.id) ? "open" : ""}><summary><span class="tag result-${esc(status)}">${esc(status)}</span><strong>${esc(e.boundary)}</strong><span>${esc(e.options.backend)} · ${esc(freshnessText(e))}</span><time class="run-time">${esc(e.started)}</time></summary><p><code>${esc(e.id)}</code></p><p>Seed ${e.options.seed} · memory period ${e.options.period} ns · phase ${e.options.phase} ns · fault injection ${e.options.fault ? "on" : "off"}</p><p>${esc(e.error ?? e.observed_goals.join(", "))}</p>${e.artifacts
+          .filter((a) => /\.(log|xml|vcd|fst)$/.test(a))
+          .map(
+            (a) =>
+              `<button data-artifact="${esc(a)}" data-run="${e.id}">${esc(a)}</button>`,
+          )
+          .join("")}</details>`;
+      })
       .join("") ||
-    '<p class="muted">No measured evidence. Formal checks remain not run.</p>';
+    '<p class="muted">No recorded runs for this scope. Formal checks remain not run.</p>';
 }
+function renderBoundarySummary() {
+  for (const badge of document.querySelectorAll<HTMLElement>(
+    "[data-spec-result]",
+  ))
+    if (badge.dataset.specResult)
+      badge.textContent = boundaryStatus(badge.dataset.specResult);
+  const panel = $("boundary-summary");
+  panel.hidden = selection?.kind !== "boundary";
+  if (panel.hidden) return;
+  const id = selection!.id;
+  const latest = evidence.find((e) => e.boundary === id);
+  const canRun = current.design.verification_specs.some(
+    (s) => s.boundary === id && s.kind === "simulation" && s.status === "bound",
+  );
+  panel.innerHTML = `<h3>Latest result <span class="tag result-${esc(boundaryStatus(id))}">${esc(boundaryStatus(id))}</span></h3><p class="muted">${latest ? esc(latest.options.backend + " · " + freshnessText(latest)) : "No measured evidence for this boundary."}</p><button id="scope-history" class="wide">View result / History</button>${canRun ? '<button id="scope-run" class="wide">Configure simulation</button>' : ""}`;
+  $("scope-history").onclick = () => openRuns(id);
+  if (canRun) $("scope-run").onclick = () => openRuns(id);
+}
+function openRuns(id: string) {
+  $<HTMLSelectElement>("history-filter").value = id;
+  const select = $<HTMLSelectElement>("run-boundary");
+  if (!runningBoundary)
+    select.value = [...select.options].some((o) => o.value === id) ? id : "";
+  renderRunControls();
+  renderHistory();
+  setDrawer("runs");
+}
+$("history-filter").onchange = renderHistory;
+$("run-boundary").onchange = () => {
+  $<HTMLSelectElement>("history-filter").value =
+    $<HTMLSelectElement>("run-boundary").value;
+  renderRunControls();
+  renderHistory();
+};
 $("run-test").onclick = () =>
-  void action(async () => {
-    if (proposal.operations.length)
-      throw new Error("Save or discard edits before verification.");
-    $("run-test").setAttribute("disabled", "");
-    $("cancel-run").removeAttribute("disabled");
+  void (async () => {
+    if (runningBoundary || busy) return;
+    if (proposal.operations.length) {
+      message("Save or discard edits before verification.");
+      return;
+    }
+    runningBoundary = $<HTMLSelectElement>("run-boundary").value;
+    const backend = $<HTMLSelectElement>("run-backend").value;
+    setDrawer("runs");
+    render();
     message("Running verification… Logs and waveforms will be retained.");
     try {
-      const result = await api("run", {
-        backend: ($("run-backend") as HTMLSelectElement).value,
-        boundary: ($("run-boundary") as HTMLSelectElement).value,
-      });
+      const result = await api("run", { backend, boundary: runningBoundary });
       evidence = result.evidence;
       message(`Verification ${result.run.execution}: ${result.run.outcome}`);
-      render();
+    } catch (error) {
+      message((error as Error).message);
     } finally {
-      $("run-test").removeAttribute("disabled");
-      $("cancel-run").setAttribute("disabled", "");
+      runningBoundary = null;
+      render();
     }
-  });
+  })();
 $("cancel-run").onclick = () => {
   void api("cancel", {}).catch((e) => message(e.message));
 };
@@ -883,4 +1061,162 @@ $("evidence").onclick = async (event) => {
     message((e as Error).message);
   }
 };
+function setDrawer(next: typeof drawer) {
+  drawer = next;
+  $("workbench").dataset.drawerOpen = String(!!next);
+  if (next)
+    resizeDrawer(
+      parseFloat($("drawer-body").style.getPropertyValue("--drawer-height")) ||
+        280,
+    );
+  $("drawer-body").hidden = !next;
+  $("close-drawer").hidden = !next;
+  for (const name of ["runs", "review", "diagnostics"]) {
+    $("drawer-" + name).hidden = next !== name;
+    $("activity-" + name).setAttribute("aria-expanded", String(next === name));
+  }
+}
+function closeDrawer() {
+  const previous = drawer;
+  setDrawer(null);
+  if (previous) $("activity-" + previous).focus();
+}
+for (const name of ["runs", "review", "diagnostics"] as const)
+  $("activity-" + name).onclick = () =>
+    setDrawer(drawer === name ? null : name);
+$("close-drawer").onclick = closeDrawer;
+$("activity").addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && drawer) {
+    e.preventDefault();
+    closeDrawer();
+  }
+});
+function setNavigator(tab: string) {
+  for (const name of ["design", "library", "checks"]) {
+    $("nav-" + name).hidden = name !== tab;
+    document
+      .querySelector(`[data-nav="${name}"]`)!
+      .setAttribute("aria-pressed", String(name === tab));
+  }
+}
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-nav]"))
+  button.onclick = () => setNavigator(button.dataset.nav!);
+$("open-library").onclick = () => setNavigator("library");
+function mobilePanel(panel: string | null) {
+  $("workbench").dataset.panel = panel ?? "";
+  $("toggle-navigator").setAttribute(
+    "aria-expanded",
+    String(panel === "navigator"),
+  );
+  $("toggle-inspector").setAttribute(
+    "aria-expanded",
+    String(panel === "inspector"),
+  );
+}
+for (const panel of ["navigator", "inspector"])
+  $("toggle-" + panel).onclick = () =>
+    mobilePanel($("workbench").dataset.panel === panel ? null : panel);
+function showSelection() {
+  $("connect-panel").hidden = true;
+  $("selection-content").hidden = false;
+  $("connect-toggle").setAttribute("aria-expanded", "false");
+}
+$("connect-toggle").onclick = () => {
+  const open = $("connect-panel").hidden;
+  $("connect-panel").hidden = !open;
+  $("selection-content").hidden = open;
+  $("connect-toggle").setAttribute("aria-expanded", String(open));
+  if (open) {
+    mobilePanel("inspector");
+    $("from").focus();
+  }
+};
+$("connect-close").onclick = () => {
+  showSelection();
+  $("connect-toggle").focus();
+};
+$("clear-selection").onclick = () => {
+  selection = null;
+  showSelection();
+  render();
+};
+$("load-proposal").onclick = () => $("proposal-file").click();
+function renderNavigator() {
+  const renderChildren = (parent: string | null): string =>
+    "<ul>" +
+    current.design.instances
+      .filter((i) => (i.parent ?? null) === parent)
+      .map(
+        (i) =>
+          `<li><button class="nav-item ${selection?.kind === "instance" && selection.id === i.id ? "selected" : ""}" data-select-kind="instance" data-select-id="${esc(i.id)}">▧ ${esc(i.label ?? i.id)}<small>${esc(component(current, i).label)}</small></button>${renderChildren(i.id)}</li>`,
+      )
+      .join("") +
+    "</ul>";
+  $("design-tree").innerHTML = current.design.instances.length
+    ? renderChildren(null)
+    : '<p class="muted">No blocks yet. Add an existing component from the Library.</p>';
+  $("connection-list").innerHTML =
+    current.design.connections
+      .map(
+        (c) =>
+          `<button class="nav-item ${selection?.kind === "connection" && selection.id === c.id ? "selected" : ""}" data-select-kind="connection" data-select-id="${esc(c.id)}">${esc(c.id)}<small>${esc(c.from.instance)} → ${esc(c.to.instance)}</small></button>`,
+      )
+      .join("") || '<p class="muted">No connections.</p>';
+}
+$("navigator").addEventListener("click", (e) => {
+  const target = (e.target as Element).closest<HTMLElement>("[data-select-id]");
+  if (!target) return;
+  selection = {
+    kind: target.dataset.selectKind as "instance" | "connection",
+    id: target.dataset.selectId!,
+  };
+  showSelection();
+  render();
+  if (matchMedia("(max-width: 900px)").matches) mobilePanel("inspector");
+});
+let resizeStart: { y: number; height: number } | null = null;
+function resizeDrawer(height: number) {
+  const max = Math.max(160, Math.min(600, innerHeight * 0.55));
+  const value = Math.round(Math.max(160, Math.min(max, height)));
+  $("drawer-body").style.setProperty("--drawer-height", value + "px");
+  $("workbench").style.setProperty("--drawer-height", value + "px");
+  $("drawer-resize").setAttribute("aria-valuemax", String(Math.round(max)));
+  $("drawer-resize").setAttribute("aria-valuenow", String(value));
+}
+$("drawer-resize").onpointerdown = (e) => {
+  resizeStart = { y: e.clientY, height: $("drawer-body").clientHeight };
+  $("drawer-resize").setPointerCapture(e.pointerId);
+};
+$("drawer-resize").onpointermove = (e) => {
+  if (resizeStart) resizeDrawer(resizeStart.height + resizeStart.y - e.clientY);
+};
+$("drawer-resize").onpointerup = () => {
+  resizeStart = null;
+};
+$("drawer-resize").onpointercancel = () => {
+  resizeStart = null;
+};
+$("drawer-resize").onkeydown = (e) => {
+  if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+    e.preventDefault();
+    resizeDrawer(
+      $("drawer-body").clientHeight + (e.key === "ArrowUp" ? 30 : -30),
+    );
+  }
+};
 void action(reload);
+
+// Preserve the world point at the viewport center when a drawer changes canvas
+// size. Do not reset the user's zoom or arrangement to fit on every resize.
+let canvasSize = { width: svg.clientWidth, height: svg.clientHeight };
+new ResizeObserver(() => {
+  $("workbench").style.setProperty(
+    "--toolbar-height",
+    document.querySelector<HTMLElement>(".canvas-toolbar")!.offsetHeight + "px",
+  );
+  const next = { width: svg.clientWidth, height: svg.clientHeight };
+  camera.x += (next.width - canvasSize.width) / 2;
+  camera.y += (next.height - canvasSize.height) / 2;
+  canvasSize = next;
+  if (current) draw();
+}).observe(svg);

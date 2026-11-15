@@ -37,7 +37,7 @@ Each milestone should yield a usable increment. M8 work can be selected when a c
 | M3.3 Visual language | Semantic color tokens, result legend, selection treatment, focus/keyboard support, readable scope labels | Pass/fail/stale/unrun are distinguishable by text and color; selected pass remains visibly pass; narrow layout retains all actions |
 | M3.4 Evidence navigation | Selected-boundary summary, filtered run history and detail view | Locate a failure's log/waveform, inspect configuration/freshness, close history and resume editing |
 
-Start with M3.1, followed by M3.2. Avoid making the layout depend on a new UI framework unless a specific implementation limitation requires it. The acceptance is interaction quality and discoverability, not a screenshot alone.
+**M3.1 delivered 2026-11-15:** navigable hierarchy/connections, contextual inspector, explicit Connect mode, resizable on-demand drawer, and preserved selection/form drafts. It also includes the basic boundary-filtered history portion of M3.4. Browser tests include actual simulation and narrow layouts. **Next: M3.2.** Avoid making the layout depend on a new UI framework unless a specific implementation limitation requires it. The acceptance is interaction quality and discoverability, not a screenshot alone.
 
 M3.2 must not invent clocks, ports or RTL to satisfy the current instance schema. Define the smallest explicit draft-state extension needed to persist an unfinished block; an unspecified domain is unresolved intent, not a fabricated hardware binding. Version and document that extension before use.
 

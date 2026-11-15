@@ -18,47 +18,93 @@
         ><button id="save" class="primary" disabled>Save changes</button>
       </div>
     </header>
-    <main>
-      <aside class="left">
-        <section>
-          <div class="eyebrow">PROJECT</div>
-          <h1 id="project-name">Design workspace</h1>
-          <p class="muted" id="counts"></p>
+    <main id="workbench">
+      <aside class="left" id="navigator" aria-label="Project navigator">
+        <div class="eyebrow">PROJECT</div>
+        <h1 id="project-name">Design workspace</h1>
+        <p class="muted" id="counts"></p>
+        <nav class="panel-tabs" aria-label="Navigator sections">
+          <button
+            data-nav="design"
+            aria-pressed="true"
+            aria-controls="nav-design"
+          >
+            Design
+          </button>
+          <button
+            data-nav="library"
+            aria-pressed="false"
+            aria-controls="nav-library"
+          >
+            Library
+          </button>
+          <button
+            data-nav="checks"
+            aria-pressed="false"
+            aria-controls="nav-checks"
+          >
+            Checks
+          </button>
+        </nav>
+        <section id="nav-design">
+          <div class="section-title">BLOCKS</div>
+          <nav id="design-tree" aria-label="Design hierarchy"></nav>
+          <details class="connection-list" open>
+            <summary>Connections</summary>
+            <div id="connection-list"></div>
+          </details>
+          <button id="open-library" class="wide">+ Add from library</button>
         </section>
-        <section>
-          <div class="section-title">COMPONENT LIBRARY <span>+</span></div>
+        <section id="nav-library" hidden>
+          <div class="section-title">COMPONENT LIBRARY</div>
+          <p class="muted">Add an instance of an existing component.</p>
           <div id="library"></div>
         </section>
-        <section>
-          <div class="section-title">VERIFICATION SCOPES</div>
-          <p class="muted">
-            Select a scope to inspect its members, assumptions, and boundary
-            crossings.
-          </p>
+        <section id="nav-checks" hidden>
+          <div class="section-title">VERIFICATION BOUNDARIES</div>
           <div id="boundaries"></div>
           <button id="new-boundary" class="wide">+ Create boundary</button>
-        </section>
-        <section class="legend">
-          <div><i class="dot status-pass"></i> Pass</div>
-          <div><i class="dot status-fail"></i> Fail / execution error</div>
-          <div><i class="dot status-stale"></i> Stale result</div>
-          <div>
-            <i class="dot status-idle"></i> Not run / no conclusive result
-          </div>
-          <p>
-            Outline color shows the latest result; labels identify simulation
-            and formal scopes. Formal checks remain <b>not run</b>.
-          </p>
+          <details class="legend">
+            <summary>Result legend</summary>
+            <div><i class="dot status-pass"></i> Pass</div>
+            <div><i class="dot status-fail"></i> Fail / execution error</div>
+            <div><i class="dot status-stale"></i> Stale result</div>
+            <div><i class="dot status-idle"></i> Not run / inconclusive</div>
+            <p>
+              Outline color shows the latest result; labels identify simulation
+              and formal scopes.
+            </p>
+          </details>
         </section>
       </aside>
-      <section class="workspace">
+      <section class="workspace" aria-label="Design canvas">
         <div class="canvas-toolbar">
-          <div>
-            <span class="eyebrow">DESIGN</span>
-            <strong id="view-name">Overview</strong>
+          <div class="canvas-heading">
+            <span class="eyebrow">DESIGN</span
+            ><strong id="view-name">Overview</strong>
           </div>
           <div class="tools">
-            <button id="zoom-out" aria-label="Zoom out">−</button
+            <button
+              id="toggle-navigator"
+              class="mobile-panel"
+              aria-expanded="false"
+              aria-controls="navigator"
+            >
+              Navigator</button
+            ><button
+              id="toggle-inspector"
+              class="mobile-panel"
+              aria-expanded="false"
+              aria-controls="inspector-panel"
+            >
+              Inspector</button
+            ><button
+              id="connect-toggle"
+              aria-expanded="false"
+              aria-controls="connect-panel"
+            >
+              Connect</button
+            ><button id="zoom-out" aria-label="Zoom out">−</button
             ><button id="zoom-in" aria-label="Zoom in">+</button
             ><button id="fit">Fit</button><button id="arrange">Arrange</button>
           </div>
@@ -76,7 +122,7 @@
                 height="24"
                 patternUnits="userSpaceOnUse"
               >
-                <circle cx="1" cy="1" r="1" fill="#cbd5df" />
+                <circle cx="1" cy="1" r="1" fill="#dbe3ec" />
               </pattern>
               <marker
                 id="arrow"
@@ -93,65 +139,157 @@
             <g id="scene"></g>
           </svg>
           <div class="canvas-hint">
-            Drag blocks to arrange · Drag background to pan · Scroll to zoom ·
-            Select a connection to edit
+            Drag blocks to arrange · Drag background to pan · Scroll to zoom
           </div>
         </div>
         <div id="message" role="status" aria-live="polite"></div>
-        <section class="review">
-          <div class="review-top">
-            <div>
-              <span class="eyebrow">CHANGE REVIEW</span>
-              <h2 id="review-title">No pending changes</h2>
-            </div>
-            <div class="tools">
-              <label class="button" for="proposal-file">Load proposal</label
-              ><input
-                id="proposal-file"
-                type="file"
-                accept="application/json,.json"
-                hidden
-              /><button id="download">Export proposal</button
-              ><button id="discard">Discard</button>
-            </div>
-          </div>
-          <p id="rationale" class="muted">
-            Manual edits and agent proposals use the same project operations.
-          </p>
-          <div id="changes"></div>
-        </section>
       </section>
-      <aside class="right">
-        <div class="eyebrow">INSPECTOR</div>
-        <div id="inspector"></div>
-        <section>
-          <div class="section-title">RUN VERIFICATION</div>
-          <label>Boundary<select id="run-boundary"></select></label
-          ><label
-            >Simulator<select id="run-backend">
-              <option value="verilator">Verilator</option>
-              <option value="icarus">Icarus Verilog</option>
-            </select></label
-          ><button id="run-test" class="wide">Run simulation</button
-          ><button id="cancel-run" class="wide" disabled>Cancel run</button>
-          <p class="muted">
-            Requires the simulation shell. Runs use the saved design.
-          </p>
-          <div id="evidence"></div>
-        </section>
-        <section class="diagnostics">
-          <div class="section-title">PROJECT CHECKS</div>
-          <div id="diagnostics"></div>
-        </section>
-        <section>
-          <div class="section-title">CONNECT INTERFACES</div>
+      <aside
+        class="right"
+        id="inspector-panel"
+        aria-label="Selection inspector"
+      >
+        <div class="section-title">
+          <span id="inspector-kind">INSPECTOR</span
+          ><button
+            id="clear-selection"
+            class="quiet"
+            aria-label="Clear selection"
+          >
+            Clear
+          </button>
+        </div>
+        <section id="connect-panel" hidden>
+          <h2>Connect interfaces</h2>
           <form id="connect-form">
             <label>Producer<select id="from" required></select></label
             ><label>Consumer<select id="to" required></select></label
             ><button class="wide" type="submit">Connect</button>
           </form>
+          <button id="connect-close" class="wide">Return to selection</button>
         </section>
+        <div id="selection-content">
+          <section id="boundary-summary" hidden></section>
+          <div id="inspector"></div>
+        </div>
       </aside>
+      <section id="activity" aria-label="Activity drawer">
+        <div class="activity-bar">
+          <nav aria-label="Activity views">
+            <button
+              id="activity-runs"
+              data-drawer="runs"
+              aria-expanded="false"
+              aria-controls="drawer-runs"
+            >
+              Runs <span id="runs-count" class="count">0</span></button
+            ><button
+              id="activity-review"
+              data-drawer="review"
+              aria-expanded="false"
+              aria-controls="drawer-review"
+            >
+              Review <span id="review-count" class="count">0</span></button
+            ><button
+              id="activity-diagnostics"
+              data-drawer="diagnostics"
+              aria-expanded="false"
+              aria-controls="drawer-diagnostics"
+            >
+              Diagnostics <span id="diagnostics-count" class="count">0</span>
+            </button>
+          </nav>
+          <span id="activity-status" role="status" aria-live="polite"
+            >No active run</span
+          ><button id="close-drawer" hidden aria-label="Close activity drawer">
+            Close ↓
+          </button>
+        </div>
+        <div id="drawer-body" hidden>
+          <div
+            id="drawer-resize"
+            role="separator"
+            tabindex="0"
+            aria-label="Resize activity drawer"
+            aria-orientation="horizontal"
+            aria-valuemin="160"
+            aria-valuemax="500"
+            aria-valuenow="280"
+          ></div>
+          <section
+            id="drawer-runs"
+            class="drawer-panel"
+            aria-labelledby="activity-runs"
+            hidden
+          >
+            <div class="run-controls">
+              <div>
+                <h2>Run verification</h2>
+                <p class="muted" id="run-help">
+                  Runs use the saved design and require the simulation shell.
+                </p>
+              </div>
+              <label>Boundary<select id="run-boundary"></select></label
+              ><label
+                >Simulator<select id="run-backend">
+                  <option value="verilator">Verilator</option>
+                  <option value="icarus">Icarus Verilog</option>
+                </select></label
+              ><button id="run-test">Run simulation</button
+              ><button id="cancel-run" disabled>Cancel run</button>
+            </div>
+            <div class="history-heading">
+              <h3>Run history</h3>
+              <label
+                >Show<select id="history-filter">
+                  <option value="">All boundaries</option>
+                </select></label
+              >
+            </div>
+            <div id="evidence"></div>
+          </section>
+          <section
+            id="drawer-review"
+            class="drawer-panel review"
+            aria-labelledby="activity-review"
+            hidden
+          >
+            <div class="review-top">
+              <div>
+                <div class="eyebrow">CHANGE REVIEW</div>
+                <h2 id="review-title">No pending changes</h2>
+              </div>
+              <div class="tools">
+                <button id="load-proposal">Load proposal</button
+                ><input
+                  id="proposal-file"
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                /><button id="download">Export proposal</button
+                ><button id="discard">Discard</button>
+              </div>
+            </div>
+            <p id="rationale" class="muted">
+              Manual edits and agent proposals use the same project operations.
+            </p>
+            <div id="changes"></div>
+          </section>
+          <section
+            id="drawer-diagnostics"
+            class="drawer-panel diagnostics"
+            aria-labelledby="activity-diagnostics"
+            hidden
+          >
+            <h2>Project checks</h2>
+            <p class="muted">
+              Structural and semantic diagnostics for the current design
+              preview.
+            </p>
+            <div id="diagnostics"></div>
+          </section>
+        </div>
+      </section>
     </main>
     <script type="module" src="/app.js"></script>
   </body>

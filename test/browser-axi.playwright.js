@@ -3,6 +3,7 @@ async page => {
   const check=(ok,msg)=>{if(!ok)throw new Error(msg);};
   await page.setViewportSize({width:1540,height:1000});
   await page.waitForSelector('[data-node="cdc"]');
+  await page.locator('[data-nav="checks"]').click();
   await page.locator('[data-node="cdc"]').click();
   check((await page.locator('#inspector').innerText()).includes('memory_clock'),'Missing per-interface domains');
   check((await page.locator('#inspector').innerText()).includes('aw / w / b / ar / r'),'Missing channel groups');
@@ -20,8 +21,11 @@ async page => {
   await page.locator('#node-form input[name="label"]').fill('Proposed bridge');
   await page.locator('#node-form button').click();
   await page.waitForFunction(()=>document.querySelector('#boundaries').textContent.includes('stale'));
+  await page.locator('#activity-review').click();
   await page.locator('#discard').click();
+  await page.locator('[data-nav="checks"]').click();
   await page.locator('[data-boundary="memory_system"]').click();
+  await page.locator('#scope-run').click();
   await page.locator('#run-backend').selectOption('verilator');
   await page.locator('#run-test').click();
   await page.waitForFunction(()=>!document.querySelector('#cancel-run').disabled);

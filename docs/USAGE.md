@@ -25,15 +25,20 @@ node dist/cli.js init .local/custom --from my-design.json my-view.json
 
 ## GUI
 
-- Add a block from the component library. New blocks appear below existing blocks.
+- Use the left navigator’s **Design**, **Library**, and **Checks** sections. Design shows the instance hierarchy and connections; selecting an item selects the same object on the canvas. Add an existing component from Library. New blocks appear below existing blocks.
 - Select a block to rename it or set coordinates; drag it to arrange it. Display-name changes preserve its stable ID.
-- Select producer and consumer interfaces in the right panel to connect them. Click an existing connection to change endpoints or remove it.
+- Choose **Connect** in the canvas toolbar to open a focused producer/consumer form in the inspector. **Return to selection** restores the selected object. Select an existing connection in the navigator or canvas to change endpoints or remove it.
 - Select a verification scope to inspect membership, crossing connections, and planned verification. Edit its explicit members or create a new boundary. Descendant selection is supported by the model; the current canvas renders hierarchy as a flat view.
 - Use Fit, zoom, background drag, and Arrange. Arrange currently places blocks in a grid.
-- Review staged edits in the bottom panel. Save writes a complete validated transaction; Discard resets local edits to the loaded base. Reload refreshes from disk when no edits are pending.
+- The bottom activity drawer starts closed. Open **Runs**, **Review**, or **Diagnostics** when needed. Resize its handle by dragging or with Up/Down arrow keys; Close or Escape returns to the canvas. Counts show recorded runs, pending operations and diagnostics.
+- Review staged edits in **Review**. Save writes a complete validated transaction; Discard resets local edits to the loaded base. Reload refreshes from disk when no edits are pending. Loading a proposal opens Review automatically.
 - Load a proposal JSON to preview an agent's changes and provenance. Added/changed blocks and connections are highlighted; removed blocks/connections remain visible as ghosts. Save applies the proposal. Export proposal downloads manual edits for CLI review or application.
 
-All verification outcomes say **not run**. The example has planned harnesses and unimplemented blocks. A schema-valid diagram is not a tested hardware design.
+The stream example has planned harnesses and unimplemented blocks, so its outcomes remain **not run**. The AXI example supports actual simulation. Selecting a boundary shows a compact latest-result summary; **View result / History** opens Runs filtered to that boundary. Choose **All boundaries** to browse the whole history. Formal/unbound scopes cannot launch simulation; select a bound simulation boundary explicitly.
+
+Closing the drawer does not cancel a simulation. A running badge remains visible, and you can navigate and edit while it runs. Results refer to the saved snapshot; later semantic edits make them stale. Expanding a run shows its ID, configuration, goals, logs and waveform downloads. History is no longer limited to the latest 12 records.
+
+At narrow widths, **Navigator** and **Inspector** buttons open one side panel at a time. Drawers/panel switches and run completion preserve selection and unsubmitted form values. Form values are temporary: press the form’s Update button to stage them, then Save to persist. Explicit Reload/Discard resets form drafts; refreshing the browser loses unsubmitted values. Drafts are reused only while their underlying model still matches.
 
 Custom component/protocol definitions, parameters, hierarchy, and verification specifications can currently be edited through proposals or imported JSON. Their complete authoring UI is deferred. A block removal cleans up its connections and explicit boundary membership in the GUI; children must be explicitly reparented or removed before removing a parent.
 
@@ -107,7 +112,7 @@ npm test
 npm run build
 ```
 
-The Node tests exercise semantic failures, proposal conflicts, atomic store behavior, CLI round trips, and the local API. `test/browser-smoke.playwright.js` is a Playwright function to run against a freshly initialized project with the editor already open. It adds/edits blocks, tests invalid connectivity, drags a block, saves/reloads, loads a proposal, rejects a stale replay, and checks a narrow viewport. It is separate from `npm test` and needs a Playwright browser environment.
+The Node tests exercise semantic failures, proposal conflicts, atomic store behavior, CLI round trips, and the local API. `test/browser-smoke.playwright.js` is a Playwright function to run against a freshly initialized project with the editor already open. It adds/edits blocks, tests invalid connectivity, drags a block, saves/reloads, loads a proposal, rejects a stale replay, and checks a narrow viewport. It is separate from `npm test` and needs a Playwright browser environment. `test/browser-workspace.playwright.js` exercises the drawer, navigator, form preservation, filtered history, real Icarus completion, and narrow layouts against an AXI project with existing evidence in the simulation shell.
 
 ## Version 1 AXI demo and simulation
 
