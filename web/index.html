@@ -13,6 +13,10 @@
         ><span class="mark">▧</span> RTL Canvas
         <small>LOCAL WORKSPACE</small></a
       >
+      <div class="project-actions">
+        <button id="project-menu">New / Open</button
+        ><button id="create-block">+ Create block</button>
+      </div>
       <div class="header-right">
         <span id="save-state">Loading…</span><button id="reload">Reload</button
         ><button id="save" class="primary" disabled>Save changes</button>
@@ -138,6 +142,17 @@
             <rect width="100%" height="100%" fill="url(#grid)" />
             <g id="scene"></g>
           </svg>
+          <section id="empty-canvas" hidden>
+            <div class="eyebrow">START A DESIGN</div>
+            <h2>What are you building?</h2>
+            <p>
+              Sketch a block and describe its purpose. Interfaces, clocks, and
+              implementation can come later.
+            </p>
+            <button id="empty-create" class="primary">
+              Create your first block</button
+            ><button id="empty-open">Open a project or example</button>
+          </section>
           <div class="canvas-hint">
             Drag blocks to arrange · Drag background to pan · Scroll to zoom
           </div>
@@ -291,6 +306,75 @@
         </div>
       </section>
     </main>
+    <dialog id="block-dialog" aria-labelledby="block-dialog-title">
+      <form id="create-block-form">
+        <h2 id="block-dialog-title">Create a block</h2>
+        <p class="muted">
+          Start with intent. No ports, clock domains or RTL will be invented.
+        </p>
+        <label
+          >Name<input
+            name="name"
+            required
+            maxlength="100"
+            autocomplete="off"
+            placeholder="CDC buffer" /></label
+        ><label
+          >Purpose (optional)<textarea
+            name="intent"
+            rows="3"
+            maxlength="8000"
+            placeholder="Preserve packet order between two clock domains."
+          ></textarea></label
+        ><label
+          >Open question (optional)<textarea
+            name="question"
+            rows="2"
+            maxlength="4000"
+            placeholder="What should happen to queued packets on reset?"
+          ></textarea>
+        </label>
+        <p id="draft-upgrade-note" class="muted"></p>
+        <p id="block-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" data-close="block-dialog">Cancel</button
+          ><button type="submit" class="primary">Create block</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="projects-dialog" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects</h2>
+      <p class="muted">
+        New projects are created alongside the project used to start this
+        server.
+      </p>
+      <p id="workspace-path" class="muted"></p>
+      <form id="new-project-form">
+        <h3>Create a project</h3>
+        <label
+          >Name<input
+            name="name"
+            required
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Receive subsystem" /></label
+        ><label
+          >Start with<select name="template">
+            <option value="empty">Empty canvas</option>
+            <option value="stream-pipeline">Stream pipeline example</option>
+            <option value="axi-memory">AXI memory example</option>
+          </select></label
+        >
+        <p id="new-project-path" class="muted"></p>
+        <button type="submit" class="primary">Create project</button>
+      </form>
+      <h3>Open an existing project</h3>
+      <div id="project-list"></div>
+      <p id="projects-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" data-close="projects-dialog">Close</button>
+      </div>
+    </dialog>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

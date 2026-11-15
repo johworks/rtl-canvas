@@ -8,3 +8,5 @@ test/browser-smoke.playwright.js
 test/browser-axi.playwright.js
 
 test/browser-workspace.playwright.js
+
+test/browser-authoring.playwright.js

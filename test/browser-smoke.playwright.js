@@ -82,6 +82,7 @@ async (page) => {
         await fetch("/api/project", {
           headers: {
             "x-rtlcanvas-token": sessionStorage.getItem("rtlcanvas-token"),
+            "x-rtlcanvas-project": new URLSearchParams(location.search).get("project") || "",
           },
         })
       ).json(),

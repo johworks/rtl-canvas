@@ -23,6 +23,25 @@ Open the exact URL printed by `serve`. It includes a temporary authorization tok
 node dist/cli.js init .local/custom --from my-design.json my-view.json
 ```
 
+## Start from a blank project
+
+Choose **New / Open** in the editor, enter a name, and choose **Empty canvas**. Projects are created alongside the directory used to start the server; the dialog shows the folder before creation and refuses existing folders. Stream and AXI examples are also available as independent graph copies with no copied evidence. Open existing projects from the same catalog. The selected project remains in the tab URL across reloads, and separate tabs do not redirect one another’s writes. To work elsewhere, start `serve` on that project directory.
+
+From the CLI:
+
+```sh
+nix develop
+make new PROJECT=.local/receive NAME="Receive subsystem"
+make run PROJECT=.local/receive
+# Equivalent creation and agent operation:
+node dist/cli.js init .local/another --empty "Another design"
+node dist/cli.js add-block .local/another "CDC buffer" --intent "Preserve order" --question "Flush or drain on reset?"
+```
+
+**Create block** asks for a name and optional purpose/question. It stages a new unimplemented block without made-up ports or clocks. Save keeps it; Discard removes the proposal. Its inspector lets you refine purpose/questions with Update intent then Save. The clock is explicitly undecided, shown as a warning rather than a broken reference. GUI interface/clock authoring remains future work; proposals can define those contracts today.
+
+Drafts use design version 2. Creating one in an older project explains and stages an explicit upgrade; merely opening a project never upgrades it. CLI `add-block` applies the same upgrade/operations directly. New/Open refuses to drop pending graph or inspector edits. Temporary form values must be updated/saved or discarded first.
+
 ## GUI
 
 - Use the left navigator’s **Design**, **Library**, and **Checks** sections. Design shows the instance hierarchy and connections; selecting an item selects the same object on the canvas. Add an existing component from Library. New blocks appear below existing blocks.
@@ -40,7 +59,7 @@ Closing the drawer does not cancel a simulation. A running badge remains visible
 
 At narrow widths, **Navigator** and **Inspector** buttons open one side panel at a time. Drawers/panel switches and run completion preserve selection and unsubmitted form values. Form values are temporary: press the form’s Update button to stage them, then Save to persist. Explicit Reload/Discard resets form drafts; refreshing the browser loses unsubmitted values. Drafts are reused only while their underlying model still matches.
 
-Custom component/protocol definitions, parameters, hierarchy, and verification specifications can currently be edited through proposals or imported JSON. Their complete authoring UI is deferred. A block removal cleans up its connections and explicit boundary membership in the GUI; children must be explicitly reparented or removed before removing a parent.
+New draft component definitions and purpose/questions can be authored in the GUI. Full protocol/interface definitions, parameters, hierarchy and verification specifications still use proposals or imported JSON; their complete authoring UI is deferred. A block removal cleans up its connections and explicit boundary membership in the GUI; children must be explicitly reparented or removed before removing a parent.
 
 ## CLI and agent workflow
 
@@ -114,6 +133,8 @@ npm run build
 
 The Node tests exercise semantic failures, proposal conflicts, atomic store behavior, CLI round trips, and the local API. `test/browser-smoke.playwright.js` is a Playwright function to run against a freshly initialized project with the editor already open. It adds/edits blocks, tests invalid connectivity, drags a block, saves/reloads, loads a proposal, rejects a stale replay, and checks a narrow viewport. It is separate from `npm test` and needs a Playwright browser environment. `test/browser-workspace.playwright.js` exercises the drawer, navigator, form preservation, filtered history, real Icarus completion, and narrow layouts against an AXI project with existing evidence in the simulation shell.
 
+The separate `test/browser-authoring.playwright.js` starts on a blank project in a dedicated simulation-enabled QA catalog. It creates/saves/reopens intent, checks switching guards and version-upgrade discard, creates an AXI example and runs a real Icarus check with artifact download.
+
 ## Version 1 AXI demo and simulation
 
 The stream fixture and its version 0 semantics above remain supported. Version 1 adds `interface_domains` overrides, channel metadata and role labels, declared `clock_crossings`, RTL source/module/port bindings, and bound harness paths. Old projects are never rewritten automatically. A proposal containing `{"op":"upgrade","version":1}` opts an existing project into the new design format; view/proposal/manifest versions stay unchanged.
@@ -140,3 +161,7 @@ Run artifacts are stored separately in `.rtlcanvas/runs/<id>/`: exact input snap
 Design, RTL, harness, dependency or tool changes invalidate prior results; layout changes do not. Viewing without the simulation tools labels otherwise matching results as source-current with tool environment unchecked. Reload to refresh external CLI runs. A hard-killed process can leave a historical running record; recovery is not yet automatic.
 
 The adapter is deliberately restricted to the shipped AXI demo topology, fixed widths, and verification scopes. Editing hardware metadata without matching RTL elaboration is rejected. A generic backend/plugin API, arbitrary module import, formal execution, and physical CDC signoff remain future work. See the [demo guide](../examples/axi-memory/README.md) for the tested profile, source provenance, and operating assumptions.
+
+## Version 2 draft contract
+
+Version 2 adds a project display label, component purpose/open questions, and a nullable default domain meaning undecided. Undecided domains produce warnings until resolved; nonexistent domain references and known incompatible domains remain errors. An upgrade proposal may use `{"op":"upgrade","version":2}`; downgrades are rejected. V0/v1 snapshots and their hashes stay unchanged until an explicit edit. The fixed AXI adapter still requires its v1 demo contract; adding a new draft or upgrading the graph does not make arbitrary hardware executable. See [ADR 0004](decisions/0004-draft-intent-and-project-catalog.md).

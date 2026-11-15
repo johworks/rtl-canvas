@@ -37,9 +37,9 @@ Each milestone should yield a usable increment. M8 work can be selected when a c
 | M3.3 Visual language | Semantic color tokens, result legend, selection treatment, focus/keyboard support, readable scope labels | Pass/fail/stale/unrun are distinguishable by text and color; selected pass remains visibly pass; narrow layout retains all actions |
 | M3.4 Evidence navigation | Selected-boundary summary, filtered run history and detail view | Locate a failure's log/waveform, inspect configuration/freshness, close history and resume editing |
 
-**M3.1 delivered 2026-11-15:** navigable hierarchy/connections, contextual inspector, explicit Connect mode, resizable on-demand drawer, and preserved selection/form drafts. It also includes the basic boundary-filtered history portion of M3.4. Browser tests include actual simulation and narrow layouts. **Next: M3.2.** Avoid making the layout depend on a new UI framework unless a specific implementation limitation requires it. The acceptance is interaction quality and discoverability, not a screenshot alone.
+**M3.1 delivered 2026-11-15:** navigable hierarchy/connections, contextual inspector, explicit Connect mode, resizable on-demand drawer, and preserved selection/form drafts. It also includes the basic boundary-filtered history portion of M3.4. Browser tests include actual simulation and narrow layouts. **M3.2 delivered:** New/Open catalog, empty canvas and example creation, explicit draft-block authoring, editable intent/questions, shared CLI operations and a versioned draft contract. Automated and browser checks cover persistence and project isolation. Avoid making the layout depend on a new UI framework unless a specific implementation limitation requires it. The acceptance is interaction quality and discoverability, not a screenshot alone.
 
-M3.2 must not invent clocks, ports or RTL to satisfy the current instance schema. Define the smallest explicit draft-state extension needed to persist an unfinished block; an unspecified domain is unresolved intent, not a fabricated hardware binding. Version and document that extension before use.
+M3.2 uses design v2 for an undecided domain plus purpose/questions; see [ADR 0004](decisions/0004-draft-intent-and-project-catalog.md). No clocks, ports or RTL are fabricated. Remaining M3 visual/accessibility refinements should follow observed usability needs; the next authoring work is M4.1/M4.2: richer readiness/requirements and native/custom interface contracts.
 
 ## M4 — Refine interface contracts and verification boundaries
 
@@ -51,7 +51,7 @@ M3.2 must not invent clocks, ports or RTL to satisfy the current instance schema
 | M4.2 Interface authoring | Native/custom definitions, roles, signal widths, clocks/resets, behavior notes and reuse/specialization choice | Create a custom interface in GUI and CLI, connect compatible endpoints, explain a mismatch and show shared-definition impact |
 | M4.3 Boundary authoring | Multi-selection/region preview, explicit members and cuts, goals/environment/assumptions editing | Define unit and overlapping system scopes; moves do not alter membership; inspect testbench substitutions and missing bindings |
 
-The first simple intent field in M3.2 may require a narrowly scoped schema extension. Record the migration and reuse it in M4.1 instead of building two competing notes models. Existing v0/v1 projects must remain readable.
+M3.2 already supplies versioned purpose/open-question fields and unresolved-domain diagnostics. Extend these in M4.1 rather than building a competing notes model. Existing v0/v1 projects must remain readable.
 
 ## M5 — Iterative CLI-agent collaboration and review
 

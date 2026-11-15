@@ -27,6 +27,8 @@ export interface Domain {
 export interface Component {
   id: string;
   label: string;
+  intent?: string;
+  open_questions?: string[];
   implementation:
     | { status: "unimplemented" }
     | {
@@ -48,7 +50,7 @@ export interface Instance {
   id: string;
   label?: string;
   component: string;
-  clock_domain: string;
+  clock_domain: string | null;
   interface_domains?: Record<string, string>;
   parent?: string;
   interface_parameters: Record<string, Record<string, Parameter>>;
@@ -79,8 +81,9 @@ export interface Spec {
 }
 export interface Design {
   format: "rtl-canvas-design";
-  version: 0 | 1;
+  version: 0 | 1 | 2;
   id: string;
+  label?: string;
   protocols: Protocol[];
   clock_domains: Domain[];
   components: Component[];
@@ -122,7 +125,7 @@ export type Entity =
   | Boundary
   | Spec;
 export type Operation =
-  | { op: "upgrade"; version: 1 }
+  | { op: "upgrade"; version: 1 | 2 }
   | { op: "put"; collection: Collection; value: Entity }
   | { op: "remove"; collection: Collection; id: string }
   | { op: "move"; instance: string; x: number; y: number }

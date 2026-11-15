@@ -1,3 +1,4 @@
+import { draftBlockOperations, identifier } from "../src/authoring.ts";
 import {
   apply,
   boundaryMembers,
@@ -26,7 +27,9 @@ const esc = (x: unknown) =>
 const token =
   location.hash.slice(1) || sessionStorage.getItem("rtlcanvas-token") || "";
 if (token) sessionStorage.setItem("rtlcanvas-token", token);
-history.replaceState(null, "", location.pathname);
+history.replaceState(null, "", location.pathname + location.search);
+let projectKey = new URLSearchParams(location.search).get("project") ?? "";
+let workspacePath = "";
 window.addEventListener("hashchange", () => {
   if (location.hash.length > 1) {
     sessionStorage.setItem("rtlcanvas-token", location.hash.slice(1));
@@ -44,6 +47,7 @@ const formDrafts = new Map<
   string,
   {
     signature: string;
+    dirty: boolean;
     values: { name: string; value: string; checked: boolean }[];
   }
 >();
@@ -62,7 +66,11 @@ function message(text = "") {
 async function api(path: string, body?: unknown) {
   const r = await fetch(`/api/${path}`, {
     method: body ? "POST" : "GET",
-    headers: { "x-rtlcanvas-token": token, "Content-Type": "application/json" },
+    headers: {
+      "x-rtlcanvas-token": token,
+      "x-rtlcanvas-project": projectKey,
+      "Content-Type": "application/json",
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   const result = await r.json();
@@ -91,6 +99,15 @@ async function freshProposal(): Promise<Proposal> {
 async function reload() {
   const result = await api("project");
   evidence = result.evidence ?? [];
+  if (result.location) {
+    projectKey = result.location.key;
+    workspacePath = result.location.workspace;
+    history.replaceState(
+      null,
+      "",
+      location.pathname + "?project=" + encodeURIComponent(projectKey),
+    );
+  }
   base = result.project;
   current = structuredClone(base);
   proposal = await freshProposal();
@@ -174,7 +191,7 @@ function node(p: Project, i: Instance, cls = "") {
     })
     .join(
       "",
-    )}<text class="badge" x="16" y="${size.h - 10}">${esc(c.implementation.status.toUpperCase())} · ${esc([...new Set(c.interfaces.map((port) => interfaceDomain(i, port.id)))].join(" / "))}</text></g>`;
+    )}<text class="badge" x="16" y="${size.h - 10}">${esc(c.implementation.status.toUpperCase())} · ${esc(c.interfaces.length ? [...new Set(c.interfaces.map((port) => interfaceDomain(i, port.id) ?? "domain undecided"))].join(" / ") : (i.clock_domain ?? "domain undecided"))}</text></g>`;
 }
 function draw() {
   const changes = diff(base, current).changes;
@@ -280,7 +297,10 @@ function render() {
   const focusValue = focusAttribute
     ? focused!.getAttribute(focusAttribute)
     : null;
-  $("project-name").textContent = current.design.id.replaceAll("_", " ");
+  $("project-name").textContent =
+    current.design.label ??
+    (projectKey || current.design.id).replaceAll("_", " ");
+  $("empty-canvas").hidden = current.design.instances.length > 0;
   $("view-name").textContent = current.view.id;
   $("counts").textContent =
     `${current.design.instances.length} blocks · ${current.design.connections.length} connections`;
@@ -308,7 +328,10 @@ function render() {
     : "Saved locally";
   $("save").toggleAttribute("disabled", !proposal.operations.length);
   $("download").toggleAttribute("disabled", !proposal.operations.length);
-  $("discard").toggleAttribute("disabled", !proposal.operations.length);
+  $("discard").toggleAttribute(
+    "disabled",
+    !proposal.operations.length && !unsubmittedEdits(),
+  );
   $("review-title").textContent = proposal.operations.length
     ? proposal.title
     : "No pending changes";
@@ -381,6 +404,7 @@ function inspector() {
   if (inspectorSignature) {
     formDrafts.set(inspectorSelection, {
       signature: inspectorSignature,
+      dirty: inspectorDirty(),
       values: [
         ...$("inspector").querySelectorAll<HTMLInputElement>("form [name]"),
       ].map((el) => ({ name: el.name, value: el.value, checked: el.checked })),
@@ -424,10 +448,10 @@ function buildInspector() {
     const c = component(current, i),
       p = position(current, i.id);
     $("inspector").innerHTML =
-      `<h2>${esc(i.label ?? i.id)}</h2><code>${esc(i.id)}</code><form id="node-form"><label>Display name<input name="label" value="${esc(i.label ?? i.id)}" required></label><div class="field-pair"><label>X<input name="x" type="number" value="${p.x}" required></label><label>Y<input name="y" type="number" value="${p.y}" required></label></div><button class="wide">Update block</button></form><div class="detail-row">Clock domain <b>${esc(i.clock_domain)}</b></div><div class="detail-row">Parent <b>${esc(i.parent ?? "root")}</b></div><h3>Implementation</h3><p class="muted">${c.implementation.status === "rtl" ? esc(c.implementation.module) + "<br>" + c.implementation.files.map(esc).join("<br>") : "Unimplemented intent"}</p>${c.clock_crossings?.map((x) => `<p class="muted">${esc(x.from)} → ${esc(x.to)}: async FIFO; coordinated reset. CDC signoff not claimed.</p>`).join("") ?? ""}<h3>Interfaces</h3>${c.interfaces
+      `<h2>${esc(i.label ?? i.id)}</h2><code>${esc(i.id)}</code><form id="node-form"><label>Display name<input name="label" value="${esc(i.label ?? i.id)}" required></label><div class="field-pair"><label>X<input name="x" type="number" value="${p.x}" required></label><label>Y<input name="y" type="number" value="${p.y}" required></label></div><button class="wide">Update block</button></form><div class="detail-row">Clock domain <b>${esc(i.clock_domain ?? "Undecided")}</b></div><div class="detail-row">Parent <b>${esc(i.parent ?? "root")}</b></div><h3>Implementation</h3><p class="muted">${c.implementation.status === "rtl" ? esc(c.implementation.module) + "<br>" + c.implementation.files.map(esc).join("<br>") : "Unimplemented intent"}</p>${c.clock_crossings?.map((x) => `<p class="muted">${esc(x.from)} → ${esc(x.to)}: async FIFO; coordinated reset. CDC signoff not claimed.</p>`).join("") ?? ""}<h3>Interfaces</h3>${c.interfaces
         .map(
           (port) =>
-            `<div class="interface"><strong>${esc(port.id)} <span class="tag">${esc(current.design.protocols.find((p) => p.id === port.protocol)?.role_labels?.[port.role] ?? port.role)}</span></strong><p>${esc(port.protocol)} · ${esc(interfaceDomain(i, port.id))}</p><p>${esc(
+            `<div class="interface"><strong>${esc(port.id)} <span class="tag">${esc(current.design.protocols.find((p) => p.id === port.protocol)?.role_labels?.[port.role] ?? port.role)}</span></strong><p>${esc(port.protocol)} · ${esc(interfaceDomain(i, port.id) ?? "domain undecided")}</p><p>${esc(
               [
                 ...new Set(
                   current.design.protocols
@@ -445,6 +469,38 @@ function buildInspector() {
         .join(
           "",
         )}<button id="delete-node" class="wide danger">Remove block</button><p class="kbd-hint">Removal also removes its connections and explicit boundary memberships.</p>`;
+    if (current.design.version === 2) {
+      $("node-form").insertAdjacentHTML(
+        "afterend",
+        `<form id="intent-form"><h3>Intent</h3><label>Purpose<textarea name="intent" rows="3">${esc(c.intent ?? "")}</textarea></label><label>Open questions (one per line)<textarea name="questions" rows="3">${esc((c.open_questions ?? []).join("\n"))}</textarea></label><p class="muted">Shared by all instances of ${esc(c.label)}.</p><button class="wide">Update intent</button></form>`,
+      );
+      $("intent-form").onsubmit = (e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget as HTMLFormElement);
+        const intent = String(data.get("intent")).trim(),
+          questions = String(data.get("questions"))
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        const { intent: _, open_questions: __, ...rest } = c;
+        void action(() =>
+          stage({
+            op: "put",
+            collection: "components",
+            value: {
+              ...rest,
+              ...(intent ? { intent } : {}),
+              ...(questions.length ? { open_questions: questions } : {}),
+            },
+          }),
+        );
+      };
+    }
+    if (!c.interfaces.length)
+      $("delete-node").insertAdjacentHTML(
+        "beforebegin",
+        '<p class="muted">No interfaces defined yet. Define their contracts through a proposal; interface authoring is the next milestone.</p>',
+      );
     $("node-form").onsubmit = (e) => {
       e.preventDefault();
       const data = new FormData(e.currentTarget as HTMLFormElement);
@@ -594,12 +650,17 @@ $("library").onclick = (e) => {
         )!;
         return [
           p.id,
-          Object.fromEntries(Object.keys(proto.parameters).map((k) => [k, 32])),
+          Object.fromEntries(
+            Object.keys(proto.parameters).map((k) => [
+              k,
+              current.design.version === 2 ? null : 32,
+            ]),
+          ),
         ];
       }),
     );
     const domain = current.design.clock_domains[0];
-    if (!domain)
+    if (!domain && current.design.version < 2)
       throw new Error(
         "Define a clock domain through a proposal before adding a block.",
       );
@@ -610,7 +671,7 @@ $("library").onclick = (e) => {
         value: {
           id: instance,
           component: c.id,
-          clock_domain: domain.id,
+          clock_domain: current.design.version === 2 ? null : domain.id,
           interface_parameters: params,
         },
       },
@@ -876,7 +937,7 @@ svg.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("beforeunload", (e) => {
-  if (proposal?.operations.length) {
+  if (proposal?.operations.length || unsubmittedEdits()) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -1048,7 +1109,12 @@ $("evidence").onclick = async (event) => {
   try {
     const response = await fetch(
       `/api/artifact?run=${encodeURIComponent(button.dataset.run!)}&path=${encodeURIComponent(button.dataset.artifact!)}`,
-      { headers: { "x-rtlcanvas-token": token } },
+      {
+        headers: {
+          "x-rtlcanvas-token": token,
+          "x-rtlcanvas-project": projectKey,
+        },
+      },
     );
     if (!response.ok) throw new Error(await response.text());
     const url = URL.createObjectURL(await response.blob()),
@@ -1085,6 +1151,9 @@ for (const name of ["runs", "review", "diagnostics"] as const)
   $("activity-" + name).onclick = () =>
     setDrawer(drawer === name ? null : name);
 $("close-drawer").onclick = closeDrawer;
+$("inspector").addEventListener("input", () =>
+  $("discard").removeAttribute("disabled"),
+);
 $("activity").addEventListener("keydown", (e) => {
   if (e.key === "Escape" && drawer) {
     e.preventDefault();
@@ -1203,6 +1272,159 @@ $("drawer-resize").onkeydown = (e) => {
       $("drawer-body").clientHeight + (e.key === "ArrowUp" ? 30 : -30),
     );
   }
+};
+function inspectorDirty() {
+  return [
+    ...$("inspector").querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >("form [name]"),
+  ].some((el) =>
+    el instanceof HTMLSelectElement
+      ? [...el.options].some((o) => o.selected !== o.defaultSelected)
+      : el instanceof HTMLInputElement && el.type === "checkbox"
+        ? el.checked !== el.defaultChecked
+        : el.value !== el.defaultValue,
+  );
+}
+function unsubmittedEdits() {
+  if (!current) return false;
+  if (inspectorDirty()) return true;
+  const model = JSON.stringify(current);
+  return [...formDrafts.entries()].some(
+    ([key, d]) =>
+      key !== inspectorSelection &&
+      d.dirty &&
+      JSON.stringify(JSON.parse(d.signature)[1]) === model,
+  );
+}
+function canChangeProject() {
+  if (runningBoundary)
+    throw Error(
+      "Wait for the active run or cancel it before changing projects.",
+    );
+  if (busy) throw Error("Wait for the current edit to finish.");
+  if (proposal?.operations.length || unsubmittedEdits())
+    throw Error(
+      "Update and save your edits, or discard them in Review, before changing projects.",
+    );
+}
+function openBlockDialog() {
+  if (!current || busy) return;
+  if (unsubmittedEdits()) {
+    message(
+      "Update or discard the current form edits before creating another block.",
+    );
+    return;
+  }
+  $<HTMLFormElement>("create-block-form").reset();
+  $("block-error").textContent = "";
+  $("draft-upgrade-note").textContent =
+    current.design.version < 2
+      ? "Creating this block stages an explicit upgrade to design version 2. Review and Save to apply it; Discard leaves the saved project unchanged."
+      : "This creates an unimplemented block with an undecided clock domain. Review and Save to keep it.";
+  $<HTMLDialogElement>("block-dialog").showModal();
+}
+$("create-block").onclick = openBlockDialog;
+$("empty-create").onclick = openBlockDialog;
+for (const button of document.querySelectorAll<HTMLButtonElement>(
+  "[data-close]",
+))
+  button.onclick = () => $<HTMLDialogElement>(button.dataset.close!).close();
+$("create-block-form").onsubmit = (e) => {
+  e.preventDefault();
+  void action(async () => {
+    const data = new FormData(e.currentTarget as HTMLFormElement);
+    try {
+      const ops = draftBlockOperations(current, {
+        name: String(data.get("name")),
+        intent: String(data.get("intent")),
+        question: String(data.get("question")),
+      });
+      await stage(...ops);
+      const move = ops.find((op) => op.op === "move")!;
+      if (move.op === "move")
+        selection = { kind: "instance", id: move.instance };
+      setNavigator("design");
+      showSelection();
+      render();
+      fit();
+      mobilePanel("inspector");
+      $<HTMLDialogElement>("block-dialog").close();
+    } catch (error) {
+      $("block-error").textContent = (error as Error).message;
+    }
+  });
+};
+async function openProjects() {
+  try {
+    canChangeProject();
+    $("projects-error").textContent = "";
+    $<HTMLDialogElement>("projects-dialog").showModal();
+    const result = await api("projects");
+    workspacePath = result.workspace;
+    $("workspace-path").textContent = workspacePath;
+    $("project-list").innerHTML =
+      result.projects
+        .map(
+          (p: { key: string; label: string; error?: string }) =>
+            `<button class="project-entry" data-open-project="${esc(p.key)}" ${p.error ? "disabled" : ""}><strong>${esc(p.label)}</strong><small>${esc(p.key)}${p.key === projectKey ? " · current" : ""}${p.error ? " · " + esc(p.error) : ""}</small></button>`,
+        )
+        .join("") || '<p class="muted">No projects in this workspace yet.</p>';
+    updateProjectPath();
+  } catch (error) {
+    message((error as Error).message);
+    $("projects-error").textContent = (error as Error).message;
+  }
+}
+function updateProjectPath() {
+  const name = (
+    $<HTMLFormElement>("new-project-form").elements.namedItem(
+      "name",
+    ) as HTMLInputElement
+  ).value;
+  $("new-project-path").textContent = name.trim()
+    ? "Folder: " + workspacePath + "/" + identifier(name)
+    : "";
+}
+$("new-project-form").oninput = updateProjectPath;
+function navigateProject(key: string) {
+  location.assign(location.pathname + "?project=" + encodeURIComponent(key));
+}
+$("project-menu").onclick = () => void openProjects();
+$("empty-open").onclick = () => void openProjects();
+$("project-list").onclick = (e) => {
+  const key = (e.target as Element).closest<HTMLElement>("[data-open-project]")
+    ?.dataset.openProject;
+  if (!key) return;
+  try {
+    canChangeProject();
+    navigateProject(key);
+  } catch (error) {
+    $("projects-error").textContent = (error as Error).message;
+  }
+};
+$("new-project-form").onsubmit = (e) => {
+  e.preventDefault();
+  const form = e.currentTarget as HTMLFormElement;
+  const button = form.querySelector<HTMLButtonElement>(
+    'button[type="submit"]',
+  )!;
+  void (async () => {
+    try {
+      canChangeProject();
+      button.disabled = true;
+      const data = new FormData(form);
+      const result = await api("projects", {
+        name: String(data.get("name")),
+        template: String(data.get("template")),
+      });
+      navigateProject(result.key);
+    } catch (error) {
+      $("projects-error").textContent = (error as Error).message;
+    } finally {
+      button.disabled = false;
+    }
+  })();
 };
 void action(reload);
 

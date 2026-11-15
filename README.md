@@ -17,6 +17,8 @@ Open the exact local URL printed by the server. Node 24+ also works without Nix.
 
 `make run` installs locked dependencies when needed, builds, and creates the default project only if it does not exist. Use `make run PROJECT=.local/other PORT=4318` to choose a project and port, `make check` for type checking and tests, or `make help` for all targets. You can also launch directly with `nix develop --command make run`.
 
+For a blank design, use **New / Open** in the GUI, or `make new PROJECT=.local/receive NAME="Receive subsystem"` followed by `make run PROJECT=.local/receive`.
+
 ## AXI hardware demo
 
 ```sh
@@ -43,7 +45,7 @@ Simulation evidence is recorded per verification boundary, with logs/waveforms a
 
 Create a stream pipeline with the CLI, edit blocks and connections in the GUI, inspect overlapping unit-test and formal boundaries, and save/reload through an atomic local project store. Agent proposals use the same revision-checked operations. Layout changes leave the design hash unchanged. The stream fixture has no RTL harness; its evidence remains **not run**. The AXI fixture can produce measured simulation results.
 
-The editor now has a Design/Library/Checks navigator, contextual inspector, and an on-demand drawer for runs, proposal review and diagnostics. Next comes creation from an empty project, draft blocks and interfaces, explicit boundaries, and CLI-agent proposals reviewed in the GUI. User-authored RTL execution, formal tooling and IP-XACT follow that workflow. See the reordered [roadmap](docs/ROADMAP.md) for slices and acceptance criteria.
+The editor has a Design/Library/Checks navigator, contextual inspector, and an on-demand drawer for runs, proposal review and diagnostics. **New / Open** starts an empty project or an example; **Create block** records unfinished purpose and questions without inventing clocks or ports. Next comes full interface/boundary refinement and CLI-agent proposals reviewed in the GUI. User-authored RTL execution, formal tooling and IP-XACT follow that workflow. See the reordered [roadmap](docs/ROADMAP.md) for slices and acceptance criteria.
 
 ## Design principles
 

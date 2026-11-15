@@ -53,6 +53,8 @@ const defs = {
     {
       id,
       label: str,
+      intent: str,
+      open_questions: arr(str),
       implementation: {
         anyOf: [
           obj({ status: { const: "unimplemented" } }),
@@ -82,14 +84,14 @@ const defs = {
         obj({ id, protocol: id, role: en("producer", "consumer") }),
       ),
     },
-    ["clock_crossings"],
+    ["clock_crossings", "intent", "open_questions"],
   ),
   instance: obj(
     {
       id,
       label: str,
       component: id,
-      clock_domain: id,
+      clock_domain: { anyOf: [id, { type: "null" }] },
       interface_domains: {
         type: "object",
         propertyNames: id,
@@ -140,14 +142,18 @@ const collections = {
   verification_boundaries: "boundary",
   verification_specs: "spec",
 };
-const design = obj({
-  format: { const: "rtl-canvas-design" },
-  version: en(0, 1),
-  id,
-  ...Object.fromEntries(
-    Object.entries(collections).map(([k, v]) => [k, arr(ref(v))]),
-  ),
-});
+const design = obj(
+  {
+    format: { const: "rtl-canvas-design" },
+    version: en(0, 1, 2),
+    id,
+    label: str,
+    ...Object.fromEntries(
+      Object.entries(collections).map(([k, v]) => [k, arr(ref(v))]),
+    ),
+  },
+  ["label"],
+);
 const view = obj({
   format: { const: "rtl-canvas-view" },
   version: { const: 0 },
@@ -163,7 +169,7 @@ const view = obj({
   visible_boundaries: arr(id, { uniqueItems: true }),
 });
 const operations = [
-  obj({ op: { const: "upgrade" }, version: { const: 1 } }),
+  obj({ op: { const: "upgrade" }, version: en(1, 2) }),
   ...Object.entries(collections).map(([k, v]) =>
     obj({ op: { const: "put" }, collection: { const: k }, value: ref(v) }),
   ),

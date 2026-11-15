@@ -61,7 +61,10 @@ function shape(kind: keyof typeof checks, value: unknown): Diagnostic[] {
     message: `${e.message} ${JSON.stringify(e.params)}`,
   }));
 }
-export function interfaceDomain(instance: Instance, port: string): string {
+export function interfaceDomain(
+  instance: Instance,
+  port: string,
+): string | null {
   return instance.interface_domains?.[port] ?? instance.clock_domain;
 }
 export function boundaryMembers(d: Design, id: string): Set<string> {
@@ -126,6 +129,19 @@ export function validate(project: {
       "FEATURE_VERSION",
       "/design/version",
       "These features require version 1; apply an upgrade operation explicitly.",
+    );
+  if (
+    d.version < 2 &&
+    (d.label !== undefined ||
+      d.instances.some((i) => i.clock_domain === null) ||
+      d.components.some(
+        (c) => c.intent !== undefined || c.open_questions !== undefined,
+      ))
+  )
+    add(
+      "FEATURE_VERSION",
+      "/design/version",
+      "Draft intent and unresolved domains require an explicit upgrade to version 2.",
     );
   const protocols = new Map(d.protocols.map((p) => [p.id, p])),
     components = new Map(d.components.map((c) => [c.id, c])),
@@ -208,7 +224,11 @@ export function validate(project: {
     }
     if (
       c &&
-      new Set(c.interfaces.map((p) => interfaceDomain(i, p.id))).size > 1
+      new Set(
+        c.interfaces
+          .map((p) => interfaceDomain(i, p.id))
+          .filter((domain) => domain !== null),
+      ).size > 1
     ) {
       const covered = new Set(
         (c.clock_crossings ?? []).flatMap((x) => [x.from, x.to]),
@@ -230,7 +250,14 @@ export function validate(project: {
           "An async FIFO crossing must preserve interface parameters",
         );
     }
-    if (!d.clock_domains.some((x) => x.id === i.clock_domain))
+    if (i.clock_domain === null)
+      add(
+        "UNRESOLVED_DOMAIN",
+        path,
+        "Clock/reset domain is undecided; resolve it before execution.",
+        "warning",
+      );
+    else if (!d.clock_domains.some((x) => x.id === i.clock_domain))
       add("DOMAIN_REF", path, `Unknown clock domain ${i.clock_domain}`);
     if (i.parent && !instances.has(i.parent))
       add("PARENT_REF", path, `Unknown parent ${i.parent}`);
@@ -295,7 +322,19 @@ export function validate(project: {
       add("ROLE_MISMATCH", path, "Connect a producer to a consumer");
     if (a.port.protocol !== b.port.protocol)
       add("PROTOCOL_MISMATCH", path, "Endpoint protocols differ");
-    if (interfaceDomain(a.i, a.port.id) !== interfaceDomain(b.i, b.port.id))
+    if (
+      interfaceDomain(a.i, a.port.id) === null ||
+      interfaceDomain(b.i, b.port.id) === null
+    )
+      add(
+        "UNRESOLVED_CONNECTION_DOMAIN",
+        path,
+        "Clock compatibility is not established until both endpoint domains are resolved.",
+        "warning",
+      );
+    else if (
+      interfaceDomain(a.i, a.port.id) !== interfaceDomain(b.i, b.port.id)
+    )
       add(
         "DOMAIN_CROSSING",
         path,
@@ -392,7 +431,14 @@ export async function apply(
     );
   const next = structuredClone(project);
   for (const op of proposal.operations) {
-    if (op.op === "upgrade") next.design.version = 1;
+    if (op.op === "upgrade") {
+      if (op.version < next.design.version)
+        fail(
+          "FORMAT_DOWNGRADE",
+          "An upgrade cannot downgrade the design format",
+        );
+      next.design.version = op.version;
+    }
     if (op.op === "put") {
       const list = next.design[op.collection] as Entity[];
       const index = list.findIndex((x) => x.id === op.value.id);
@@ -432,7 +478,8 @@ export function diff(before: Project, after: Project) {
   }[] = [];
   if (
     before.design.version !== after.design.version ||
-    before.design.id !== after.design.id
+    before.design.id !== after.design.id ||
+    before.design.label !== after.design.label
   )
     changes.push({
       collection: "design",

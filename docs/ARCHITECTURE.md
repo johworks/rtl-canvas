@@ -2,7 +2,7 @@
 
 This document describes the intended architecture. The first shared-model/editor slice is implemented; see [usage](USAGE.md) for actual v0 support and [status](STATUS.md) for validation. The fixed AXI demo now has RTL bindings, simulation execution and evidence; broader elaboration, formal and IP-XACT exchange below remain proposals.
 
-The [product direction](PRODUCT.md) and [editor experience](EXPERIENCE.md) define the next priority: collaborative authoring from incomplete intent, with CLI agents and GUI review. Task records, unresolved requirements, graph/source transactions and candidate execution described there are proposed extensions. They require explicit schemas and migrations; the current v1 format does not already support them. Tasks/proposals are workflow records that refer to design/source identities, not verification evidence or a second copy of the design.
+The [product direction](PRODUCT.md) and [editor experience](EXPERIENCE.md) define the next priority: collaborative authoring from incomplete intent, with CLI agents and GUI review. Design v2 now stores draft purpose/open questions and undecided domains; [ADR 0004](decisions/0004-draft-intent-and-project-catalog.md) describes it and the per-tab project catalog. Task records, typed requirements, graph/source transactions and candidate execution described there remain proposed extensions. They require explicit schemas and migrations; the current format does not yet support those workflow features. Tasks/proposals are workflow records that refer to design/source identities, not verification evidence or a second copy of the design.
 
 ## Shared model and operations
 

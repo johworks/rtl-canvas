@@ -36,7 +36,7 @@ async page => {
   await page.locator('#run-test').click();
   await page.waitForFunction(()=>document.querySelector('#message').textContent==='Verification completed: pass',{}, {timeout:30000});
   const result=await page.evaluate(async()=>{
-    const headers={'x-rtlcanvas-token':sessionStorage.getItem('rtlcanvas-token')};
+    const headers={'x-rtlcanvas-token':sessionStorage.getItem('rtlcanvas-token'),'x-rtlcanvas-project':new URLSearchParams(location.search).get('project')||''};
     const {evidence}=await(await fetch('/api/project',{headers})).json();
     const latest=evidence[0];const artifact=latest.artifacts.find(a=>a==='tool.log');
     const log=await fetch(`/api/artifact?run=${latest.id}&path=${artifact}`,{headers});

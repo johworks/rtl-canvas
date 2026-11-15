@@ -245,6 +245,17 @@
           "type": "string",
           "minLength": 1
         },
+        "intent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "implementation": {
           "anyOf": [
             {
@@ -390,8 +401,15 @@
           "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
         },
         "clock_domain": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "interface_domains": {
           "type": "object",

@@ -6,11 +6,13 @@ EXAMPLE ?= stream-pipeline
 AXI_PROJECT ?= .local/axi-memory
 SIM ?= verilator
 BOUNDARY ?= memory_system
+NAME ?= Untitled design
 
-.PHONY: help install build init run check test
+.PHONY: help install build init new run check test
 
 help:
 	@printf '%s\n' \
+	  'make new      Create a blank project (set PROJECT and NAME)' \
 	  'make axi      Open the AXI master / CDC / RAM demo' \
 	  'make sim      Run an AXI boundary test (requires nix develop .#sim)' \
 	  'make sim-all  Run both simulators plus clock/reset/fault scenarios' \
@@ -43,6 +45,9 @@ init: build
 
 run: init
 	node dist/cli.js serve "$(PROJECT)" --port "$(PORT)"
+
+new: build
+	node dist/cli.js init "$(PROJECT)" --empty "$(NAME)"
 
 check: install
 	npm run check

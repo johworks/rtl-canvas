@@ -1,6 +1,11 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { readFile, realpath } from "node:fs/promises";
+import { resolve, dirname, basename } from "node:path";
+import {
+  catalogProject,
+  listProjects,
+  createCatalogProject,
+} from "./projects.ts";
 import { randomBytes } from "node:crypto";
 import { apply, diff, ProjectError, revision, validate } from "./core.ts";
 import { readProject, applyToDisk } from "./store.ts";
@@ -11,10 +16,11 @@ import {
   artifactPath,
 } from "./runs.ts";
 export async function serve(directory: string, port = 4317) {
-  const root = resolve(directory);
-  await readProject(root);
+  const defaultRoot = await realpath(resolve(directory));
+  const workspace = dirname(defaultRoot);
+  await readProject(defaultRoot);
   const token = randomBytes(24).toString("hex");
-  let activeRun: AbortController | null = null;
+  let activeRun: { controller: AbortController; root: string } | null = null;
   const server = createServer(async (req, res) => {
     const send = (status: number, data: unknown) => {
       res.writeHead(status, {
@@ -42,6 +48,46 @@ export async function serve(directory: string, port = 4317) {
           send(403, { error: "Invalid origin" });
           return;
         }
+        if (url.pathname === "/api/projects" && req.method === "GET") {
+          send(200, { workspace, projects: await listProjects(workspace) });
+          return;
+        }
+        if (url.pathname === "/api/projects" && req.method === "POST") {
+          if (!req.headers["content-type"]?.startsWith("application/json")) {
+            send(415, { error: "Expected application/json" });
+            return;
+          }
+          let body = "";
+          for await (const chunk of req) {
+            body += chunk;
+            if (Buffer.byteLength(body) > 10000) {
+              send(413, { error: "Project request too large" });
+              return;
+            }
+          }
+          const data = JSON.parse(body);
+          if (
+            !data ||
+            typeof data.name !== "string" ||
+            !data.name.trim() ||
+            Object.keys(data).some((k) => !["name", "template"].includes(k)) ||
+            (data.template !== undefined && typeof data.template !== "string")
+          ) {
+            send(400, { error: "Expected a name and optional template" });
+            return;
+          }
+          send(
+            201,
+            await createCatalogProject(workspace, data.name, data.template),
+          );
+          return;
+        }
+        const key = req.headers["x-rtlcanvas-project"];
+        if (key !== undefined && typeof key !== "string") {
+          send(400, { error: "Invalid project selection" });
+          return;
+        }
+        const root = key ? await catalogProject(workspace, key) : defaultRoot;
         if (req.method === "GET" && url.pathname === "/api/project") {
           const project = await readProject(root);
           send(200, {
@@ -49,6 +95,7 @@ export async function serve(directory: string, port = 4317) {
             revision: await revision(project),
             diagnostics: validate(project),
             evidence: await listEvidence(root),
+            location: { key: basename(root), directory: root, workspace },
           });
           return;
         }
@@ -66,8 +113,9 @@ export async function serve(directory: string, port = 4317) {
           return;
         }
         if (req.method === "POST" && url.pathname === "/api/cancel") {
-          activeRun?.abort();
-          send(200, { cancelled: !!activeRun });
+          const matches = activeRun?.root === root;
+          if (matches) activeRun!.controller.abort();
+          send(200, { cancelled: matches });
           return;
         }
         if (req.method === "POST" && url.pathname === "/api/run") {
@@ -100,12 +148,12 @@ export async function serve(directory: string, port = 4317) {
             send(409, { error: "A verification run is already active" });
             return;
           }
-          activeRun = new AbortController();
+          activeRun = { controller: new AbortController(), root };
           try {
             const run = await runVerification(
               root,
               { ...defaultRunOptions, ...requested },
-              activeRun.signal,
+              activeRun.controller.signal,
             );
             send(200, { run, evidence: await listEvidence(root) });
           } finally {
@@ -186,7 +234,7 @@ export async function serve(directory: string, port = 4317) {
     server.listen(port, "127.0.0.1", ok);
   });
   const shutdown = () => {
-    activeRun?.abort();
+    activeRun?.controller.abort();
     server.close();
   };
   process.once("SIGINT", shutdown);

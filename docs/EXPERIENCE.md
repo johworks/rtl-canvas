@@ -2,7 +2,7 @@
 
 Product/design specification, 2026-11-15. The workspace below is a target wireframe, not a screenshot or an implemented redesign. Its workflow follows [PRODUCT](PRODUCT.md); delivery is split into [ROADMAP](ROADMAP.md) milestones.
 
-M3.1 now implements the workspace organization: Design/Library/Checks navigation, contextual selection inspector, explicit Connect mode, and an on-demand Runs/Review/Diagnostics drawer with boundary-filtered history. Selection and temporary form fields survive panel switches and run completion. Creation from scratch, richer inspector tabs and agent tasks shown below remain planned. See [USAGE](USAGE.md) for current controls.
+M3.1 now implements the workspace organization: Design/Library/Checks navigation, contextual selection inspector, explicit Connect mode, and an on-demand Runs/Review/Diagnostics drawer with boundary-filtered history. Selection and temporary form fields survive panel switches and run completion. M3.2 now also supplies New/Open, a blank-canvas prompt, Create block with purpose/questions, and intent editing. Full interface authoring, richer inspector tabs and agent tasks shown below remain planned. See [USAGE](USAGE.md) for current controls.
 
 ## One primary workspace
 

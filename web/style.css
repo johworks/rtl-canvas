@@ -918,3 +918,115 @@ code {
     bottom: calc(46px + min(var(--drawer-height, 280px), 55dvh));
   }
 }
+.project-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  color: #263f54;
+  background: white;
+  border: 1px solid #cfd8e2;
+  border-radius: 5px;
+  padding: 8px;
+  margin-top: 7px;
+}
+textarea:focus-visible {
+  outline: 2px solid #245dba;
+  outline-offset: 2px;
+}
+dialog {
+  width: min(550px, calc(100vw - 24px));
+  max-height: 85dvh;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 24px;
+  color: #203044;
+  box-shadow: 0 18px 70px #20304433;
+}
+dialog::backdrop {
+  background: #20304455;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+#new-project-form {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #dce3ea;
+}
+#project-list {
+  max-height: 240px;
+  overflow: auto;
+}
+.project-entry {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+}
+.project-entry small {
+  display: block;
+  margin-top: 5px;
+  color: #63758b;
+  overflow-wrap: anywhere;
+}
+#workspace-path,
+#new-project-path {
+  overflow-wrap: anywhere;
+}
+#empty-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(450px, 90%);
+  text-align: center;
+  padding: 25px;
+  background: #f8fafce8;
+}
+#empty-canvas h2 {
+  font-size: 23px;
+  margin: 15px 0;
+}
+#empty-canvas p {
+  color: #5a6a80;
+  line-height: 1.7;
+}
+#empty-canvas button {
+  margin: 6px;
+}
+@media (max-width: 1100px) {
+  .brand small {
+    display: none;
+  }
+  header {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  .project-actions {
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .project-actions {
+    margin-left: auto;
+    gap: 4px;
+  }
+  .project-actions button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  #empty-canvas {
+    padding: 8px;
+  }
+  #empty-canvas h2 {
+    font-size: 19px;
+  }
+}
