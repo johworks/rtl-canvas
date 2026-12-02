@@ -56,4 +56,6 @@ The editor has a Design/Library/Checks navigator, contextual inspector, and an o
 - Backend capabilities are explicit; unsupported work fails visibly.
 - Local operation and Git review are the baseline. A hosted service is not required.
 
-No license has been selected. Do not assume this private project is open source.
+## License
+
+RTL Canvas is licensed under the [MIT License](LICENSE). Vendored files retain their upstream notices.

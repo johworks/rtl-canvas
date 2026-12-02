@@ -6,7 +6,7 @@ Reordered 2026-11-15 after the AXI demo review. The next milestone is usability 
 
 | Milestone | Delivered | Remaining limit |
 | --- | --- | --- |
-| M0 — Foundation | Private repository, product/architecture notes, fixtures | Product direction now refined by actual use |
+| M0 — Foundation | Repository, product/architecture notes, fixtures | Product direction now refined by actual use |
 | M1 — Shared model/editor | CLI and GUI operations, validation, immutable storage, proposal preview/apply | Authoring is technically possible but not discoverable; hierarchy renders flat |
 | M2 — Real AXI demo | Bound RTL, per-interface domains, two simulators, scoped evidence, artifacts and cancellation | Execution accepts only a fixed topology/profile; formal is not run |
 

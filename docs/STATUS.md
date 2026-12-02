@@ -53,4 +53,4 @@ Other concrete follow-ups: expose bridge internals, general RTL elaboration/reco
 
 ## Repository
 
-Private repository: https://github.com/johworks/rtl-canvas. Local Git/gh is the working route; keep visibility private. The sibling `/home/john/proj/sv-tooling-lab` remains untouched prior work.
+RTL Canvas is available on [GitHub](https://github.com/johworks/rtl-canvas) under the [MIT License](../LICENSE).
